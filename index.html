@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acme Benefits Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Palette: evergreen accent on green-biased neutrals. Layout: sticky top bar, one view at a time, hash-routed. */
+  --bg:#f3f6f3;
+  --surface:#ffffff;
+  --surface-2:#e9efeb;
+  --ink:#15211b;
+  --muted:#58685f;
+  --line:#d6ded9;
+  --accent:#136b57;
+  --accent-ink:#ffffff;
+  --accent-soft:#dff0ea;
+  --good:#1e7a40;
+  --warn:#a8620b;
+  --warn-soft:#fbefd9;
+  --bad:#b3261e;
+  --bad-soft:#fbe4e2;
+  --shadow:0 1px 2px rgba(21,33,27,.06),0 8px 24px rgba(21,33,27,.06);
+  --font-display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --font-body:"Instrument Sans","Helvetica Neue",Arial,system-ui,sans-serif;
+  --radius:12px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1512;--surface:#161f1a;--surface-2:#1e2924;--ink:#e6eee9;--muted:#9db0a6;--line:#2b3932;
+    --accent:#4fc3a0;--accent-ink:#06211a;--accent-soft:#173328;--good:#5fcf86;--warn:#e8a94a;--warn-soft:#3a2c14;
+    --bad:#ef8b84;--bad-soft:#3d1f1d;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1512;--surface:#161f1a;--surface-2:#1e2924;--ink:#e6eee9;--muted:#9db0a6;--line:#2b3932;
+  --accent:#4fc3a0;--accent-ink:#06211a;--accent-soft:#173328;--good:#5fcf86;--warn:#e8a94a;--warn-soft:#3a2c14;
+  --bad:#ef8b84;--bad-soft:#3d1f1d;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:var(--font-display);line-height:1.15;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(2rem,4.5vw,3.4rem);font-weight:800}
+h2{font-size:clamp(1.5rem,2.6vw,2.1rem);font-weight:700}
+h3{font-size:1.2rem;font-weight:700}
+h4{font-size:1rem;font-weight:600}
+p{margin:0}
+a{color:var(--accent)}
+button{font:inherit;color:inherit}
+input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.small{font-size:.875rem}
+
+/* Header */
+.topbar{position:sticky;top:0;z-index:50;background:var(--surface);border-bottom:1px solid var(--line)}
+.topbar-inner{max-width:1180px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-family:var(--font-display);font-weight:700;font-size:1.1rem}
+.brand svg{width:30px;height:30px;flex:none}
+.brand span b{color:var(--accent)}
+.nav{display:flex;gap:2px;flex-wrap:wrap;margin-left:auto}
+.nav a{text-decoration:none;color:var(--muted);padding:7px 10px;border-radius:8px;font-size:.92rem;font-weight:500;white-space:nowrap}
+.nav a:hover{background:var(--surface-2);color:var(--ink)}
+.nav a[aria-current="page"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.tools{display:flex;align-items:center;gap:8px}
+.search{position:relative}
+.search input{width:220px;padding:8px 10px 8px 32px;border:1px solid var(--line);border-radius:999px;background:var(--bg)}
+.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted)}
+.search-results{position:absolute;right:0;top:calc(100% + 6px);width:min(420px,90vw);background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);max-height:380px;overflow:auto;display:none;z-index:60}
+.search-results.open{display:block}
+.search-results button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 14px;cursor:pointer}
+.search-results button:last-child{border-bottom:0}
+.search-results button:hover{background:var(--surface-2)}
+.search-results .kind{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);font-weight:600}
+.search-results .empty{padding:14px;color:var(--muted)}
+.icon-btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.icon-btn svg{width:18px;height:18px}
+
+/* Layout */
+main{max-width:1180px;margin:0 auto;padding:28px 20px 80px}
+.view{display:none}
+.view.active{display:block}
+.view-head{display:flex;flex-direction:column;gap:8px;margin-bottom:24px;max-width:760px}
+.eyebrow{font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);font-weight:700}
+.lede{font-size:1.1rem;color:var(--muted);max-width:65ch}
+.grid{display:grid;gap:16px}
+.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:900px){.grid-3,.grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:10px}
+.card.flat{box-shadow:none}
+.section{margin-top:40px;display:flex;flex-direction:column;gap:16px}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:600;text-decoration:none;cursor:pointer;transition:transform .12s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn.secondary{background:transparent;color:var(--accent)}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+.btn.sm{padding:6px 12px;font-size:.875rem}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:600;background:var(--surface-2);color:var(--muted)}
+.pill.accent{background:var(--accent-soft);color:var(--accent)}
+.pill.good{background:var(--accent-soft);color:var(--good)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.notice{border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:8px}
+.notice.warn{border-color:var(--warn);background:var(--warn-soft)}
+.notice.bad{border-color:var(--bad);background:var(--bad-soft)}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.tile .big{font-family:var(--font-display);font-size:2rem;font-weight:800;letter-spacing:-.02em;line-height:1}
+.tile .label{color:var(--muted);font-size:.85rem;margin-top:6px}
+
+/* Hero */
+.hero{display:grid;grid-template-columns:1.4fr 1fr;gap:24px;align-items:stretch}
+@media (max-width:900px){.hero{grid-template-columns:1fr}}
+.hero-copy{display:flex;flex-direction:column;gap:18px;justify-content:center}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap}
+.oe-card{background:var(--ink);color:var(--bg);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
+:root[data-theme="dark"] .oe-card{background:var(--surface-2);color:var(--ink)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .oe-card{background:var(--surface-2);color:var(--ink)}}
+.oe-card .count{font-family:var(--font-display);font-size:4.2rem;font-weight:800;line-height:1;letter-spacing:-.03em}
+.oe-card .count small{font-size:1.1rem;font-weight:600;letter-spacing:0;margin-left:8px}
+.oe-card .bar{height:8px;background:rgba(127,127,127,.3);border-radius:4px;overflow:hidden}
+.oe-card .bar i{display:block;height:100%;background:var(--accent)}
+.dates{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.date{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--surface)}
+.date b{font-family:var(--font-display);display:block;font-size:1.05rem}
+
+/* Tier switch */
+.tier-switch{display:flex;gap:6px;flex-wrap:wrap;background:var(--surface-2);padding:4px;border-radius:999px;width:fit-content}
+.tier-switch button{border:0;background:transparent;padding:7px 14px;border-radius:999px;cursor:pointer;font-weight:500;color:var(--muted)}
+.tier-switch button[aria-pressed="true"]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:var(--shadow)}
+
+/* Plan cards */
+.plan{position:relative}
+.plan .price{font-family:var(--font-display);font-size:2rem;font-weight:800;letter-spacing:-.02em}
+.plan .price small{font-size:.9rem;font-weight:500;color:var(--muted);font-family:var(--font-body);letter-spacing:0}
+.plan ul{margin:0;padding-left:18px;color:var(--muted);font-size:.92rem}
+.plan .tag{position:absolute;top:14px;right:14px}
+.plan details{border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.plan summary{cursor:pointer;font-weight:600;color:var(--accent)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:.92rem}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;text-align:right;font-weight:500}
+
+/* Tables */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;background:var(--surface-2);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right}
+tr.hl td{background:var(--accent-soft)}
+.cmp th:first-child,.cmp td:first-child{position:sticky;left:0;background:var(--surface);min-width:180px;font-weight:500}
+.cmp th:first-child{background:var(--surface-2)}
+
+/* Forms */
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-weight:600;font-size:.9rem}
+.field .hint{font-size:.8rem;color:var(--muted)}
+.field input,.field select{padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);width:100%}
+.field input[aria-invalid="true"],.field select[aria-invalid="true"]{border-color:var(--bad)}
+.field .err{color:var(--bad);font-size:.8rem;display:none}
+.field.invalid .err{display:block}
+.form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+input[type="range"]{width:100%;accent-color:var(--accent)}
+.check{display:flex;align-items:flex-start;gap:10px;font-size:.95rem}
+.check input{margin-top:4px;accent-color:var(--accent)}
+.radio-cards{display:grid;gap:10px}
+.radio-card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start;cursor:pointer;background:var(--surface)}
+.radio-card:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.radio-card input{margin-top:4px;accent-color:var(--accent)}
+.radio-card .rc-main{flex:1}
+.radio-card .rc-price{font-family:var(--font-display);font-weight:700;white-space:nowrap}
+
+/* Estimator */
+.bars{display:flex;flex-direction:column;gap:14px}
+.bar-row{display:grid;grid-template-columns:200px 1fr 120px;gap:12px;align-items:center}
+@media (max-width:700px){.bar-row{grid-template-columns:1fr;gap:6px}}
+.bar-track{height:28px;background:var(--surface-2);border-radius:6px;overflow:hidden;display:flex}
+.bar-seg{height:100%;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:600;color:var(--accent-ink);min-width:0;overflow:hidden;white-space:nowrap}
+.bar-seg.prem{background:var(--accent)}
+.bar-seg.oop{background:var(--warn)}
+.bar-total{font-family:var(--font-display);font-weight:800;font-size:1.3rem;text-align:right}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+/* Perks */
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.875rem}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.perk{cursor:pointer;transition:transform .12s ease}
+.perk:hover{transform:translateY(-2px)}
+.perk .amt{font-family:var(--font-display);font-size:1.5rem;font-weight:800;letter-spacing:-.02em}
+.perk .cat{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);font-weight:700}
+
+/* Modal */
+.modal{position:fixed;inset:0;background:rgba(10,20,15,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:100}
+.modal.open{display:flex}
+.modal-box{background:var(--surface);border-radius:16px;max-width:620px;width:100%;max-height:90vh;overflow:auto;padding:24px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow)}
+.modal-box h3{font-size:1.4rem}
+.modal-close{align-self:flex-end}
+
+/* Wizard */
+.wizard{display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start}
+@media (max-width:900px){.wizard{grid-template-columns:1fr}}
+.steps{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:16px}
+.steps button{border:0;background:var(--surface-2);padding:8px 12px;border-radius:8px;font-size:.85rem;cursor:pointer;color:var(--muted);display:flex;align-items:center;gap:6px}
+.steps button .n{width:20px;height:20px;border-radius:50%;background:var(--surface);display:inline-flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700}
+.steps button[aria-current="step"]{background:var(--accent);color:var(--accent-ink)}
+.steps button.done .n{background:var(--good);color:#fff}
+.step{display:none;flex-direction:column;gap:16px}
+.step.active{display:flex}
+.wizard-nav{display:flex;justify-content:space-between;gap:10px;margin-top:8px}
+.summary{position:sticky;top:76px}
+.summary .total{font-family:var(--font-display);font-size:2.2rem;font-weight:800;letter-spacing:-.02em}
+.summary dl{display:grid;grid-template-columns:1fr auto;gap:6px 10px;font-size:.9rem;margin:0}
+.summary dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.dep-row{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:8px;align-items:end}
+@media (max-width:700px){.dep-row{grid-template-columns:1fr}}
+.confirm{text-align:center;padding:30px 20px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.confirm .id{font-family:var(--font-display);font-size:1.8rem;font-weight:800;letter-spacing:.04em;background:var(--accent-soft);color:var(--accent);padding:8px 18px;border-radius:10px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:200}
+.toast.show{opacity:1}
+
+/* FAQ */
+.faq details{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:0 16px}
+.faq summary{padding:14px 0;cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--accent);font-weight:700;font-size:1.2rem;flex:none}
+.faq details[open] summary::after{content:"\2212"}
+.faq details p{padding:0 0 14px;color:var(--muted)}
+.faq{display:flex;flex-direction:column;gap:8px}
+mark{background:var(--warn-soft);color:inherit;border-radius:3px;padding:0 2px}
+
+/* Timeline */
+.timeline{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0;position:relative}
+.timeline::before{content:"";position:absolute;left:0;right:0;top:9px;height:2px;background:var(--line)}
+.tl{position:relative;padding:24px 12px 0 0}
+.tl::before{content:"";position:absolute;left:0;top:3px;width:14px;height:14px;border-radius:50%;background:var(--accent);border:3px solid var(--bg)}
+.tl.past::before{background:var(--muted)}
+.tl b{font-family:var(--font-display);display:block}
+
+/* Assistant */
+.assistant{display:grid;grid-template-columns:1fr minmax(0,640px);gap:16px;align-items:start}
+@media (max-width:1000px){.assistant{grid-template-columns:1fr}}
+.assistant-slot{padding:12px;align-items:center;justify-content:center;min-height:200px}
+.assistant-slot iframe{border:0;border-radius:10px;width:100%;max-width:600px;height:560px;background:var(--surface-2)}
+.assistant-launch{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:28px 16px}
+.assistant-launch .orb{width:72px;height:72px;border-radius:50%;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;color:var(--accent)}
+.assistant-launch .orb svg{width:34px;height:34px}
+
+footer{border-top:1px solid var(--line);margin-top:40px;padding:24px 20px;color:var(--muted);font-size:.85rem}
+footer .inner{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media (prefers-reduced-motion: reduce){*{transition:none !important;animation:none !important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#home" aria-label="Acme Benefits home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13z" fill="var(--accent)"/><path d="M16 9 22 23h-3.2l-1.3-3.2h-7L9.2 23H6z M12.6 17.3h4.8L15 11.6z" fill="var(--accent-ink)"/></svg>
+      <span>Acme <b>Benefits</b></span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#home" data-route="home">Home</a>
+      <a href="#medical" data-route="medical">Medical</a>
+      <a href="#dental-vision" data-route="dental-vision">Dental &amp; Vision</a>
+      <a href="#accounts" data-route="accounts">Accounts</a>
+      <a href="#retirement" data-route="retirement">Retirement</a>
+      <a href="#perks" data-route="perks">Perks</a>
+      <a href="#time-off" data-route="time-off">Time Off</a>
+      <a href="#estimator" data-route="estimator">Estimator</a>
+      <a href="#enroll" data-route="enroll">Enroll</a>
+      <a href="#life-events" data-route="life-events">Life Events</a>
+      <a href="#help" data-route="help">Help</a>
+    </nav>
+    <div class="tools">
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <label class="sr-only" for="global-search">Search benefits</label>
+        <input id="global-search" type="search" placeholder="Search benefits, perks, FAQ" autocomplete="off">
+        <div class="search-results" id="search-results" role="listbox" aria-label="Search results"></div>
+      </div>
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- HOME -->
+<section class="view" id="view-home" data-view="home">
+  <div class="hero">
+    <div class="hero-copy">
+      <span class="eyebrow">Plan year 2027</span>
+      <h1>Your 2027 benefits, explained in plain English.</h1>
+      <p class="lede">Acme pays 100% of your own medical premium on the Core plan and most of it on every other plan. Compare the options, estimate your real annual cost, and enroll in about ten minutes.</p>
+      <div class="hero-actions">
+        <a class="btn" href="#enroll">Start enrollment</a>
+        <a class="btn secondary" href="#estimator">Estimate my costs</a>
+        <a class="btn ghost" href="#medical">Compare plans</a>
+      </div>
+    </div>
+    <div class="oe-card" id="oe-card">
+      <span class="eyebrow" style="color:var(--accent)">Open enrollment</span>
+      <div class="count num"><span id="oe-days">--</span><small id="oe-label">days left</small></div>
+      <div class="bar"><i id="oe-bar" style="width:0%"></i></div>
+      <p id="oe-text" class="small">Nov 30 to Dec 18, 2026. Elections take effect Jan 1, 2027.</p>
+      <p class="small" id="oe-status"></p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><h2>What Acme puts in for you</h2><span class="muted small">Typical full-time employee, 2027</span></div>
+    <div class="grid grid-4">
+      <div class="tile"><div class="big num">$0</div><div class="label">Your paycheck cost for employee-only Core HDHP medical</div></div>
+      <div class="tile"><div class="big num">$1,500</div><div class="label">Acme's HSA deposit for family HDHP coverage ($750 individual)</div></div>
+      <div class="tile"><div class="big num">5%</div><div class="label">Maximum 401(k) match: 100% of the first 4%, 50% of the next 2%</div></div>
+      <div class="tile"><div class="big num">$900</div><div class="label">Annual wellness stipend for gym, fitness, and mindfulness</div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><h2>Key dates</h2></div>
+    <div class="timeline" id="key-dates"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><h2>What changed for 2027</h2></div>
+    <div class="grid grid-3">
+      <div class="card"><span class="pill accent">New</span><h3>Fertility and family-building benefit</h3><p class="muted">Up to $15,000 lifetime for IVF, IUI, egg freezing, adoption and surrogacy expenses through Acme Family Care.</p></div>
+      <div class="card"><span class="pill accent">Increased</span><h3>Wellness stipend is now $75 a month</h3><p class="muted">Up from $50. Covers gym memberships, classes, equipment, race fees and meditation apps.</p></div>
+      <div class="card"><span class="pill accent">Updated</span><h3>IRS limits for 2027</h3><p class="muted">HSA limit $4,500 individual / $9,000 family. Health FSA $3,500. Commuter $350 a month. 401(k) $25,500.</p></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><h2>Not sure where to start?</h2></div>
+    <div class="grid grid-3">
+      <a class="card" href="#medical" style="text-decoration:none;color:inherit"><h3>I want the lowest paycheck cost</h3><p class="muted">Core HDHP is $0 per paycheck for employee-only coverage and comes with Acme's HSA deposit.</p></a>
+      <a class="card" href="#estimator" style="text-decoration:none;color:inherit"><h3>I expect a lot of medical care next year</h3><p class="muted">Run the estimator. Premier PPO usually wins once expected care passes about $10,000.</p></a>
+      <a class="card" href="#life-events" style="text-decoration:none;color:inherit"><h3>Something changed in my life</h3><p class="muted">Marriage, a baby, a move, or lost coverage lets you change elections within 30 days.</p></a>
+    </div>
+  </div>
+
+  <div class="section" id="assistant">
+    <div class="section-head"><h2>Ask the Acme Benefits Assistant</h2><span class="muted small">Available 24/7. Answers come from the 2027 benefits guide.</span></div>
+    <div class="assistant">
+      <div class="card">
+        <span class="pill accent" style="align-self:flex-start">New for 2027</span>
+        <h3>Talk it through out loud</h3>
+        <p class="muted">The assistant knows every plan, perk and deadline on this site. Ask it anything about your 2027 benefits, by voice or by typing, and it answers in plain English. For anything outside benefits, it will point you to your manager.</p>
+        <h4>Try asking</h4>
+        <ul class="muted small" style="margin:0;padding-left:18px">
+          <li>"What does family coverage cost on the Select PPO?"</li>
+          <li>"Can I have an FSA if I pick the Core HDHP?"</li>
+          <li>"I'm getting married in March. What should I do now?"</li>
+          <li>"Does the wellness stipend cover my climbing gym?"</li>
+        </ul>
+        <p class="small muted">Your conversation is private and is not shared with HR. The assistant cannot see your enrollment or make changes for you.</p>
+      </div>
+      <div class="card assistant-slot" id="assistant-slot"></div>
+    </div>
+  </div>
+</section>
+
+<!-- MEDICAL -->
+<section class="view" id="view-medical" data-view="medical">
+  <div class="view-head">
+    <span class="eyebrow">Medical</span>
+    <h2>Three medical plans. One network.</h2>
+    <p class="lede">All three plans are administered by Meridian Health on the same national PPO network, cover preventive care at 100%, and include $0 virtual visits. They differ in how you pay: up front in premiums, or as you go in deductibles and copays.</p>
+  </div>
+  <div class="field" style="max-width:520px">
+    <label>Show costs for</label>
+    <div class="tier-switch" data-tier-switch role="group" aria-label="Coverage tier"></div>
+    <span class="hint">Per-paycheck amounts assume 26 pay periods. Your choice here carries to every other page.</span>
+  </div>
+  <div class="grid grid-3" id="medical-cards" style="margin-top:20px"></div>
+
+  <div class="section">
+    <div class="section-head"><h2>Side by side</h2><span class="muted small">In-network amounts. Out-of-network coverage is listed in the plan detail panels.</span></div>
+    <div class="table-wrap"><table class="cmp" id="medical-table"></table></div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><h2>Which plan fits</h2></div>
+    <div class="grid grid-3">
+      <div class="card"><h3>Core HDHP</h3><p class="muted">Best if you are generally healthy, want the lowest premium, and want to build a tax-free HSA balance with Acme's deposit. You pay full negotiated price for care until the deductible.</p></div>
+      <div class="card"><h3>Select PPO</h3><p class="muted">Best if you want predictable copays for doctor visits and prescriptions and a moderate deductible. The middle ground for most families.</p></div>
+      <div class="card"><h3>Premier PPO</h3><p class="muted">Best if you or a dependent has an ongoing condition, a planned surgery, or a pregnancy. Highest premium, no deductible, lowest out-of-pocket maximum.</p></div>
+    </div>
+    <div class="notice">Waiving medical? You can waive if you have other coverage (a spouse's plan, for example). Employees who waive receive a $75 per month opt-out credit in their paycheck, taxable.</div>
+  </div>
+</section>
+
+<!-- DENTAL & VISION -->
+<section class="view" id="view-dental-vision" data-view="dental-vision">
+  <div class="view-head">
+    <span class="eyebrow">Dental &amp; Vision</span>
+    <h2>Dental and vision coverage</h2>
+    <p class="lede">Dental is through BrightSmile Dental; vision is through ClearView Vision. You can enroll in these independently of medical.</p>
+  </div>
+  <div class="field" style="max-width:520px">
+    <label>Show costs for</label>
+    <div class="tier-switch" data-tier-switch role="group" aria-label="Coverage tier"></div>
+  </div>
+  <div class="section">
+    <div class="section-head"><h2>Dental</h2></div>
+    <div class="grid grid-2" id="dental-cards"></div>
+    <div class="table-wrap"><table class="cmp" id="dental-table"></table></div>
+  </div>
+  <div class="section">
+    <div class="section-head"><h2>Vision</h2></div>
+    <div class="grid grid-2" id="vision-cards"></div>
+    <div class="table-wrap"><table class="cmp" id="vision-table"></table></div>
+  </div>
+</section>
+
+<!-- ACCOUNTS -->
+<section class="view" id="view-accounts" data-view="accounts">
+  <div class="view-head">
+    <span class="eyebrow">Tax-advantaged accounts</span>
+    <h2>Pay for care, childcare and commuting with pre-tax dollars</h2>
+    <p class="lede">Each account lowers your taxable income. The rules on which ones you can combine are strict, so read the eligibility line on each card.</p>
+  </div>
+  <div class="grid grid-2" id="account-cards"></div>
+  <div class="section">
+    <div class="section-head"><h2>How much could pre-tax contributions save you?</h2></div>
+    <div class="card">
+      <div class="form-row">
+        <div class="field"><label for="tax-contrib">Annual pre-tax contribution</label><input id="tax-contrib" type="number" min="0" max="20000" step="100" value="3000"></div>
+        <div class="field"><label for="tax-rate">Estimated marginal federal rate</label>
+          <select id="tax-rate"><option value="10">10%</option><option value="12">12%</option><option value="22" selected>22%</option><option value="24">24%</option><option value="32">32%</option><option value="35">35%</option></select></div>
+        <div class="field"><label for="tax-state">State income tax rate</label><input id="tax-state" type="number" min="0" max="15" step="0.5" value="5"></div>
+      </div>
+      <p>Estimated annual tax savings: <strong class="num" id="tax-savings">$0</strong> <span class="muted small">(federal + state + 7.65% FICA for HSA, FSA, dependent care and commuter contributions through payroll). This is an estimate, not tax advice.</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- RETIREMENT -->
+<section class="view" id="view-retirement" data-view="retirement">
+  <div class="view-head">
+    <span class="eyebrow">Retirement &amp; equity</span>
+    <h2>401(k) with a 5% match, plus an employee stock purchase plan</h2>
+    <p class="lede">The Acme 401(k) is administered by Northstar Retirement. You are auto-enrolled at 6% on your first day, which captures the full match. Change your rate any time at northstar.example.</p>
+  </div>
+  <div class="grid grid-2">
+    <div class="card">
+      <h3>Match formula</h3>
+      <p>Acme matches <strong>100% of the first 4%</strong> you contribute and <strong>50% of the next 2%</strong>. Contribute 6% and Acme adds 5%. Match is calculated each pay period, with an annual true-up in February.</p>
+      <h4 style="margin-top:8px">Vesting of employer match</h4>
+      <div class="table-wrap"><table><thead><tr><th>Years of service</th><th class="num">Vested</th></tr></thead><tbody>
+        <tr><td>Less than 1</td><td class="num">0%</td></tr><tr><td>1</td><td class="num">34%</td></tr><tr><td>2</td><td class="num">67%</td></tr><tr><td>3 or more</td><td class="num">100%</td></tr></tbody></table></div>
+      <p class="small muted">Your own contributions are always 100% yours. 2027 IRS employee limit: $25,500, plus $8,500 catch-up at age 50 or older. Pre-tax and Roth options available. Loans permitted (one at a time, up to 50% of vested balance, max $50,000).</p>
+    </div>
+    <div class="card">
+      <h3>Match calculator</h3>
+      <div class="form-row">
+        <div class="field"><label for="k-salary">Annual base salary</label><input id="k-salary" type="number" min="0" step="1000" value="95000"></div>
+        <div class="field"><label for="k-pct">Your contribution rate: <span id="k-pct-label">6</span>%</label><input id="k-pct" type="range" min="0" max="30" step="1" value="6"></div>
+      </div>
+      <label class="check"><input id="k-50" type="checkbox"> I will be 50 or older in 2027 (adds $8,500 catch-up room)</label>
+      <dl class="kv" style="margin-top:8px">
+        <dt>Your annual contribution</dt><dd class="num" id="k-emp">$0</dd>
+        <dt>Acme match</dt><dd class="num" id="k-match">$0</dd>
+        <dt>Total going in each year</dt><dd class="num" id="k-total">$0</dd>
+        <dt>Per paycheck from you</dt><dd class="num" id="k-pay">$0</dd>
+      </dl>
+      <p class="small" id="k-note"></p>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-head"><h2>Employee Stock Purchase Plan</h2></div>
+    <div class="grid grid-3">
+      <div class="tile"><div class="big">15%</div><div class="label">Discount on the lower of the price at the start or end of each offering period</div></div>
+      <div class="tile"><div class="big">6 mo</div><div class="label">Offering periods start Feb 1 and Aug 1. Enroll in the two weeks before each.</div></div>
+      <div class="tile"><div class="big">10%</div><div class="label">Maximum payroll deduction, capped at $25,000 of stock value per calendar year</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PERKS -->
+<section class="view" id="view-perks" data-view="perks">
+  <div class="view-head">
+    <span class="eyebrow">Perks &amp; lifestyle</span>
+    <h2>Beyond insurance</h2>
+    <p class="lede">Most perks are reimbursed through the Acme Perks portal within 60 days of the expense. Select a card for eligibility, how to use it, and the fine print.</p>
+  </div>
+  <div class="chips" id="perk-filters" role="group" aria-label="Filter perks by category"></div>
+  <div class="grid grid-3" id="perk-cards" style="margin-top:16px"></div>
+</section>
+
+<!-- TIME OFF -->
+<section class="view" id="view-time-off" data-view="time-off">
+  <div class="view-head">
+    <span class="eyebrow">Time off &amp; leave</span>
+    <h2>Time away from work</h2>
+    <p class="lede">PTO accrues every pay period based on your tenure. Sick time, holidays, the winter recharge week and parental leave are separate and do not draw down your PTO.</p>
+  </div>
+  <div class="grid grid-2">
+    <div class="card">
+      <h3>PTO accrual by tenure</h3>
+      <div class="table-wrap"><table id="pto-table"></table></div>
+      <p class="small muted">Accrual is per pay period (26 per year). Unused PTO rolls over up to 1.5 times your annual accrual; beyond that cap, accrual pauses until you take time. PTO is paid out at termination where state law requires.</p>
+    </div>
+    <div class="card">
+      <h3>Your accrual</h3>
+      <div class="field"><label for="pto-years">Years of service on Jan 1, 2027</label><input id="pto-years" type="number" min="0" max="40" step="1" value="2"></div>
+      <dl class="kv" style="margin-top:6px">
+        <dt>Annual PTO</dt><dd class="num" id="pto-days">0 days</dd>
+        <dt>Accrued per paycheck</dt><dd class="num" id="pto-per">0 hours</dd>
+        <dt>Maximum balance (1.5x)</dt><dd class="num" id="pto-cap">0 hours</dd>
+      </dl>
+      <p class="small muted">Part-time employees (20 to 29 hours) accrue at 50% of these rates.</p>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-head"><h2>2027 company holidays</h2><span class="muted small">10 observed holidays, a 5-day winter recharge week, and 2 floating holidays</span></div>
+    <div class="table-wrap"><table id="holiday-table"></table></div>
+  </div>
+  <div class="section">
+    <div class="section-head"><h2>Leave programs</h2></div>
+    <div class="table-wrap"><table id="leave-table"></table></div>
+  </div>
+</section>
+
+<!-- ESTIMATOR -->
+<section class="view" id="view-estimator" data-view="estimator">
+  <div class="view-head">
+    <span class="eyebrow">Cost estimator</span>
+    <h2>What will each medical plan really cost you in 2027?</h2>
+    <p class="lede">Premiums are only part of the picture. This estimate adds your paycheck premiums to what you would pay out of pocket for the care you expect, then credits Acme's HSA deposit where it applies.</p>
+  </div>
+  <div class="grid grid-2" style="grid-template-columns:1fr 1.4fr">
+    <div class="card">
+      <div class="field"><label>Coverage tier</label><div class="tier-switch" data-tier-switch role="group" aria-label="Coverage tier"></div></div>
+      <div class="field">
+        <label for="est-spend">Expected in-network care next year (negotiated cost, before insurance): <strong class="num" id="est-spend-label">$3,000</strong></label>
+        <input id="est-spend" type="range" min="0" max="40000" step="250" value="3000">
+        <span class="hint">Typical reference points: a healthy adult with checkups and a couple of sick visits is about $800. A family of four with a few urgent care visits and a prescription or two is around $4,000. A pregnancy and delivery runs $15,000 to $25,000. A knee replacement is $30,000 or more.</span>
+      </div>
+      <div class="field">
+        <label for="est-preset">Or pick a scenario</label>
+        <select id="est-preset">
+          <option value="">Custom</option>
+          <option value="800">Healthy, preventive care only</option>
+          <option value="3000">A few visits and prescriptions</option>
+          <option value="8000">Ongoing condition, regular specialist care</option>
+          <option value="20000">Pregnancy and delivery</option>
+          <option value="35000">Major surgery</option>
+        </select>
+      </div>
+      <label class="check"><input id="est-hsa" type="checkbox" checked> Credit Acme's HSA deposit against Core HDHP costs</label>
+    </div>
+    <div class="card">
+      <h3>Estimated total annual cost</h3>
+      <div class="legend"><span><i style="background:var(--accent)"></i>Paycheck premiums</span><span><i style="background:var(--warn)"></i>Out-of-pocket care</span></div>
+      <div class="bars" id="est-bars"></div>
+      <p class="small" id="est-verdict"></p>
+      <p class="small muted">Method: annual premium plus the lesser of (deductible plus coinsurance on the rest) and the out-of-pocket maximum, minus Acme's HSA deposit on the HDHP. Copay plans are approximated using coinsurance, so PPO results for low spending will be slightly high. Out-of-network care, dental and vision are excluded. The HSA deposit is counted even if you do not spend it, because it stays yours.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ENROLL -->
+<section class="view" id="view-enroll" data-view="enroll">
+  <div class="view-head">
+    <span class="eyebrow">Enrollment</span>
+    <h2>Enroll for 2027</h2>
+    <p class="lede">Six short steps. Your progress is saved in this browser so you can come back. Nothing is sent anywhere until you submit on the last step.</p>
+  </div>
+  <div class="notice warn" id="enroll-closed-notice" style="display:none;margin-bottom:16px">Open enrollment closed on Dec 18, 2026. You can still walk through the steps, but changes outside the window require a qualifying life event.</div>
+  <div class="wizard">
+    <div>
+      <div class="steps" id="steps"></div>
+      <form id="enroll-form" novalidate>
+        <!-- Step 1 -->
+        <div class="step" data-step="1">
+          <div class="card">
+            <h3>About you</h3>
+            <div class="form-row">
+              <div class="field"><label for="e-name">Full legal name</label><input id="e-name" name="name" required autocomplete="name"><span class="err">Enter your name as it appears on your pay stub.</span></div>
+              <div class="field"><label for="e-id">Employee ID</label><input id="e-id" name="empId" placeholder="ACM-12345" required><span class="hint">Format ACM- followed by five digits. It is on your badge and in Workday.</span><span class="err">Employee IDs look like ACM-12345.</span></div>
+            </div>
+            <div class="form-row">
+              <div class="field"><label for="e-location">Work location</label>
+                <select id="e-location" name="location" required><option value="">Select</option><option>Denver HQ</option><option>Austin</option><option>Raleigh</option><option>Portland</option><option>Remote (US)</option></select><span class="err">Select a work location.</span></div>
+              <div class="field"><label for="e-salary">Annual base salary</label><input id="e-salary" name="salary" type="number" min="0" step="1000" required><span class="hint">Used only to price supplemental life insurance in this walkthrough.</span><span class="err">Enter your salary.</span></div>
+              <div class="field"><label for="e-dob">Date of birth</label><input id="e-dob" name="dob" type="date" required><span class="err">Enter your date of birth.</span></div>
+            </div>
+            <div class="field"><label for="e-tier">Who are you covering?</label>
+              <select id="e-tier" name="tier"></select>
+              <span class="hint">Spouse includes registered domestic partners. Children are eligible through the end of the month they turn 26.</span></div>
+          </div>
+        </div>
+        <!-- Step 2 -->
+        <div class="step" data-step="2">
+          <div class="card">
+            <h3>Dependents</h3>
+            <p class="muted small" id="dep-intro"></p>
+            <div id="dep-rows" style="display:flex;flex-direction:column;gap:12px"></div>
+            <div><button type="button" class="btn ghost sm" id="dep-add">Add a dependent</button></div>
+            <div class="notice small">You will be asked to upload a marriage certificate, birth certificate, or domestic partner affidavit within 30 days of enrolling. Dependents without verification are removed.</div>
+            <p class="err" id="dep-err" style="display:none;color:var(--bad)"></p>
+          </div>
+        </div>
+        <!-- Step 3 -->
+        <div class="step" data-step="3">
+          <div class="card">
+            <h3>Medical plan</h3>
+            <div class="radio-cards" id="e-medical"></div>
+            <label class="check" id="e-waive-ack-wrap" style="display:none"><input type="checkbox" id="e-waive-ack"> I confirm I have other group or marketplace coverage for 2027.</label>
+            <p class="err" id="med-err" style="display:none;color:var(--bad)"></p>
+          </div>
+        </div>
+        <!-- Step 4 -->
+        <div class="step" data-step="4">
+          <div class="card">
+            <h3>Dental</h3>
+            <div class="radio-cards" id="e-dental"></div>
+          </div>
+          <div class="card">
+            <h3>Vision</h3>
+            <div class="radio-cards" id="e-vision"></div>
+          </div>
+        </div>
+        <!-- Step 5 -->
+        <div class="step" data-step="5">
+          <div class="card">
+            <h3>Spending accounts</h3>
+            <div class="form-row">
+              <div class="field" id="f-hsa"><label for="e-hsa">HSA annual contribution</label><input id="e-hsa" type="number" min="0" step="50" value="0"><span class="hint" id="hsa-hint"></span><span class="err" id="hsa-err"></span></div>
+              <div class="field" id="f-fsa"><label for="e-fsa" id="fsa-label">Health FSA annual election</label><input id="e-fsa" type="number" min="0" max="3500" step="50" value="0"><span class="hint" id="fsa-hint">Up to $3,500. Up to $700 carries over.</span><span class="err">Health FSA elections cannot exceed $3,500.</span></div>
+            </div>
+            <div class="form-row">
+              <div class="field"><label for="e-dcfsa">Dependent care FSA annual election</label><input id="e-dcfsa" type="number" min="0" max="7500" step="50" value="0"><span class="hint">Up to $7,500 per household ($3,750 if married filing separately).</span><span class="err">Dependent care elections cannot exceed $7,500.</span></div>
+              <div class="field"><label for="e-transit">Commuter transit, per month</label><input id="e-transit" type="number" min="0" max="350" step="5" value="0"><span class="hint">Up to $350 pre-tax. Acme adds $50 a month when you elect at least $25.</span><span class="err">The IRS monthly limit is $350.</span></div>
+              <div class="field"><label for="e-parking">Commuter parking, per month</label><input id="e-parking" type="number" min="0" max="350" step="5" value="0"><span class="hint">Up to $350 pre-tax.</span><span class="err">The IRS monthly limit is $350.</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Voluntary coverage</h3>
+            <div class="form-row">
+              <div class="field"><label for="e-life">Supplemental life insurance</label>
+                <select id="e-life"><option value="0">None (basic 2x salary is included free)</option><option value="1">1x salary</option><option value="2">2x salary</option><option value="3">3x salary</option><option value="4">4x salary</option><option value="5">5x salary</option></select>
+                <span class="hint">Illustrative rate: $0.045 per $1,000 of coverage per paycheck. Real rates are age-banded. Amounts over 3x salary require evidence of insurability.</span></div>
+            </div>
+            <label class="check"><input type="checkbox" id="e-legal"> Group legal plan, $18 a month (wills, real estate, identity theft, traffic matters)</label>
+            <label class="check"><input type="checkbox" id="e-pet"> Pet insurance interest. Pet plans are billed directly by the carrier at a 10% group discount; no payroll deduction.</label>
+          </div>
+        </div>
+        <!-- Step 6 -->
+        <div class="step" data-step="6">
+          <div class="card" id="review-card">
+            <h3>Review your elections</h3>
+            <div id="review-body"></div>
+            <label class="check"><input type="checkbox" id="e-attest"> I confirm the information above is accurate and I understand my elections are binding for the 2027 plan year unless I have a qualifying life event.</label>
+            <p class="err" id="attest-err" style="display:none;color:var(--bad)">Check the confirmation box to submit.</p>
+          </div>
+          <div class="card confirm" id="confirm-card" style="display:none">
+            <span class="pill good">Submitted</span>
+            <h3>You're enrolled for 2027</h3>
+            <div class="id" id="confirm-id">ACME-2027-000000</div>
+            <p class="muted">Confirmation emails go to your Acme address within 24 hours. ID cards arrive from each carrier by Dec 31. This walkthrough is a demonstration: no data left your browser.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+              <button type="button" class="btn" id="copy-summary">Copy summary</button>
+              <button type="button" class="btn ghost" id="restart-enroll">Start over</button>
+            </div>
+          </div>
+        </div>
+        <div class="wizard-nav" id="wizard-nav">
+          <button type="button" class="btn ghost" id="step-back">Back</button>
+          <button type="button" class="btn" id="step-next">Continue</button>
+        </div>
+      </form>
+    </div>
+    <aside class="card summary" aria-live="polite">
+      <span class="eyebrow">Running total</span>
+      <div class="total num"><span id="sum-total">$0.00</span></div>
+      <p class="muted small">per paycheck, pre-tax where eligible</p>
+      <dl id="sum-lines"></dl>
+      <p class="small muted" id="sum-annual"></p>
+    </aside>
+  </div>
+</section>
+
+<!-- LIFE EVENTS -->
+<section class="view" id="view-life-events" data-view="life-events">
+  <div class="view-head">
+    <span class="eyebrow">Qualifying life events</span>
+    <h2>Changing benefits outside open enrollment</h2>
+    <p class="lede">IRS rules lock your pre-tax elections for the plan year, with one exception: a qualifying life event. Report it within the window and you can make changes consistent with the event.</p>
+  </div>
+  <div class="grid grid-2" style="grid-template-columns:1fr 1.3fr">
+    <div class="card">
+      <div class="field"><label for="le-type">What happened?</label><select id="le-type"></select></div>
+      <div class="field"><label for="le-date">Date of the event</label><input id="le-date" type="date"></div>
+      <div class="notice" id="le-deadline">Pick an event and date to see your deadline.</div>
+    </div>
+    <div class="card" id="le-detail"></div>
+  </div>
+  <div class="section">
+    <div class="section-head"><h2>How to report a life event</h2></div>
+    <div class="grid grid-3">
+      <div class="card"><span class="pill accent">1</span><h3>Open a Workday life event</h3><p class="muted">Benefits, then Change Benefits, then pick the event and date. Do this even if your documents are not ready yet.</p></div>
+      <div class="card"><span class="pill accent">2</span><h3>Upload proof within the window</h3><p class="muted">Marriage certificate, birth record, coverage loss letter, or lease. Photos of documents are accepted.</p></div>
+      <div class="card"><span class="pill accent">3</span><h3>Changes take effect on the event date</h3><p class="muted">Births and adoptions are retroactive to the date of the event. Other changes apply from the event date once approved, with premium adjustments on the next paycheck.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- HELP -->
+<section class="view" id="view-help" data-view="help">
+  <div class="view-head">
+    <span class="eyebrow">Help</span>
+    <h2>Questions, definitions and who to contact</h2>
+  </div>
+  <div class="grid grid-3" id="contact-cards"></div>
+  <div class="section">
+    <div class="section-head"><h2>Frequently asked questions</h2>
+      <div class="field" style="width:min(320px,100%)"><label class="sr-only" for="faq-filter">Filter questions</label><input id="faq-filter" type="search" placeholder="Filter questions"></div></div>
+    <div class="faq" id="faq-list"></div>
+  </div>
+  <div class="section">
+    <div class="section-head"><h2>Glossary</h2></div>
+    <div class="grid grid-2" id="glossary"></div>
+  </div>
+  <div class="section">
+    <div class="section-head"><h2>Plan documents</h2></div>
+    <div class="card">
+      <p class="muted small">Summary Plan Descriptions, Summaries of Benefits and Coverage, and legal notices (HIPAA privacy, Medicare Part D creditable coverage, Women's Health and Cancer Rights Act, CHIP) are on the HR shared drive under Benefits / 2027 and in Workday under Benefits Documents. If this page and a plan document disagree, the plan document governs.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer><div class="inner"><span>Acme Corp Benefits Portal. Internal use. Plan year 2027. Acme Corp is a fictitious company; carriers, rates and limits are illustrative.</span><span>Last reviewed Dec 3, 2026 by People Operations</span></div></footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-box"><button class="btn ghost sm modal-close" id="modal-close" type="button">Close</button><div id="modal-content"></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ============================================================
+   DATA. Every figure shown on the page lives here. HR updates
+   this block; the rendering code below reads from it.
+   ============================================================ */
+const DATA = {
+  planYear: 2027,
+  payPeriods: 26,
+  openEnrollment: { start: "2026-11-30", end: "2026-12-18", effective: "2027-01-01" },
+  tiers: [
+    { id: "ee",  label: "Employee only" },
+    { id: "es",  label: "Employee + spouse" },
+    { id: "ec",  label: "Employee + child(ren)" },
+    { id: "fam", label: "Family" }
+  ],
+  medical: [
+    { id: "core", name: "Core HDHP", carrier: "Meridian Health", tag: "Lowest premium",
+      tagline: "High-deductible plan paired with an HSA that Acme funds.",
+      premium: { ee: 0, es: 48, ec: 42, fam: 95 },
+      deductible: { ind: 1800, fam: 3600 }, oopMax: { ind: 5000, fam: 10000 }, coins: 0.20,
+      pcp: "20% after deductible", specialist: "20% after deductible", urgent: "20% after deductible", er: "20% after deductible",
+      telehealth: "$0 after deductible ($49 before)", rx: "20% after deductible; preventive generics $0",
+      hsa: true, hsaSeed: { ind: 750, fam: 1500 }, oon: "Deductible $3,600 / $7,200; 40% coinsurance",
+      bullets: ["$0 per paycheck for employee-only coverage", "Acme deposits $750 or $1,500 into your HSA in January", "Family deductible is aggregate: the whole family shares one $3,600 deductible"] },
+    { id: "select", name: "Select PPO", carrier: "Meridian Health", tag: "Most popular",
+      tagline: "Moderate deductible with fixed copays for everyday care.",
+      premium: { ee: 29, es: 118, ec: 105, fam: 165 },
+      deductible: { ind: 500, fam: 1000 }, oopMax: { ind: 2000, fam: 4000 }, coins: 0.15,
+      pcp: "$25 copay", specialist: "$45 copay", urgent: "$60 copay", er: "$250 copay, waived if admitted",
+      telehealth: "$0", rx: "$10 generic / $35 preferred / $70 non-preferred / 25% specialty (max $250)",
+      hsa: false, hsaSeed: { ind: 0, fam: 0 }, oon: "Deductible $1,000 / $2,000; 40% coinsurance",
+      bullets: ["Copays apply before the deductible for office visits and prescriptions", "Embedded deductible: each person's own costs stop at $500", "Eligible for the Health FSA"] },
+    { id: "premier", name: "Premier PPO", carrier: "Meridian Health", tag: "Lowest out-of-pocket",
+      tagline: "No deductible, the lowest out-of-pocket cap, highest premium.",
+      premium: { ee: 62, es: 185, ec: 168, fam: 240 },
+      deductible: { ind: 0, fam: 0 }, oopMax: { ind: 1000, fam: 2000 }, coins: 0.10,
+      pcp: "$15 copay", specialist: "$30 copay", urgent: "$40 copay", er: "$150 copay, waived if admitted",
+      telehealth: "$0", rx: "$5 generic / $25 preferred / $50 non-preferred / 20% specialty (max $150)",
+      hsa: false, hsaSeed: { ind: 0, fam: 0 }, oon: "Deductible $500 / $1,000; 30% coinsurance",
+      bullets: ["Nothing to meet before coverage starts", "Out-of-pocket maximum of $1,000 per person", "Best for planned surgery, pregnancy or chronic conditions"] }
+  ],
+  dental: [
+    { id: "dbasic", name: "Dental Basic", carrier: "BrightSmile Dental", premium: { ee: 0, es: 9, ec: 11, fam: 18 },
+      deductible: 50, annualMax: 1500, preventive: "100%, no deductible", basic: "80% after deductible", major: "50% after deductible", ortho: "Not covered", implants: "Not covered",
+      bullets: ["Two cleanings, exams and bitewing X-rays a year at no cost", "Fillings, extractions and root canals at 80%", "Crowns, bridges and dentures at 50%"] },
+    { id: "dplus", name: "Dental Plus", carrier: "BrightSmile Dental", premium: { ee: 6, es: 19, ec: 22, fam: 34 },
+      deductible: 25, annualMax: 2500, preventive: "100%, no deductible", basic: "90% after deductible", major: "60% after deductible", ortho: "50%, $2,000 lifetime max, adults and children", implants: "50%, counts toward annual max",
+      bullets: ["Higher annual maximum and richer coinsurance", "Adult and child orthodontia", "Implants covered"] }
+  ],
+  vision: [
+    { id: "vision", name: "ClearView Vision", carrier: "ClearView Vision", premium: { ee: 2, es: 4, ec: 4.5, fam: 7 },
+      exam: "$10 copay, once every 12 months", frames: "$200 allowance every 12 months, 20% off the balance", lenses: "$10 copay; single, bifocal, trifocal and standard progressive covered", contacts: "$200 allowance in place of glasses; fitting exam $0", lasik: "15% off at in-network providers", oon: "Exam up to $45, frames up to $70, contacts up to $105",
+      bullets: ["Annual eye exam for $10", "$200 toward frames or contacts every year", "Kids' polycarbonate lenses at no cost"] }
+  ],
+  accounts: [
+    { id: "hsa", name: "Health Savings Account (HSA)", vendor: "Northstar Benefits", limit: "$4,500 individual / $9,000 family (2027 IRS limit, including Acme's deposit)", extra: "$1,000 catch-up at age 55+",
+      eligibility: "Core HDHP enrollees only. Not available if you are on Medicare, are claimed as a dependent, or are covered by a spouse's general-purpose FSA.",
+      rules: ["Acme deposits $750 (individual) or $1,500 (family) in January; prorated for mid-year hires", "Balance rolls over forever and is yours if you leave", "Invest balances over $1,000", "Change your contribution any pay period"] },
+    { id: "fsa", name: "Health Care FSA", vendor: "Northstar Benefits", limit: "$3,500 (2027 IRS limit)", extra: "$700 carryover into 2028",
+      eligibility: "Select PPO, Premier PPO, and employees who waive medical. Not compatible with an HSA.",
+      rules: ["Full election available on Jan 1", "Use for deductibles, copays, dental, vision, prescriptions and eligible over-the-counter items", "Elections are locked for the year except with a life event", "Claims deadline March 31, 2028"] },
+    { id: "lpfsa", name: "Limited Purpose FSA", vendor: "Northstar Benefits", limit: "$3,500 (2027 IRS limit)", extra: "$700 carryover",
+      eligibility: "Core HDHP enrollees who also have an HSA.",
+      rules: ["Dental and vision expenses only, so it can sit beside an HSA", "Lets you keep HSA dollars invested while paying for braces or glasses pre-tax"] },
+    { id: "dcfsa", name: "Dependent Care FSA", vendor: "Northstar Benefits", limit: "$7,500 per household ($3,750 married filing separately)", extra: "No carryover; 2.5-month grace period",
+      eligibility: "Anyone with children under 13 or a dependent adult who needs care so you can work.",
+      rules: ["Daycare, preschool, before and after school care, summer day camp, elder day care", "Funds available as they are deducted, not up front", "Both spouses must work, be students, or be looking for work"] },
+    { id: "commuter", name: "Commuter Benefits", vendor: "Northstar Benefits", limit: "$350 a month transit and $350 a month parking (2027 IRS limits)", extra: "Acme adds $50 a month to transit when you elect at least $25",
+      eligibility: "All employees. Remote employees may use it for occasional office trips.",
+      rules: ["Change or stop any month by the 10th", "Unused balances roll month to month while employed", "Bike commuters: $30 a month taxable stipend instead"] }
+  ],
+  retirement: { matchFull: 0.04, matchHalf: 0.02, limit: 25500, catchUp: 8500, autoEnroll: 0.06 },
+  perks: [
+    { id: "wellness", cat: "Health & wellness", name: "Wellness stipend", amount: "$75 / month", detail: "Reimbursed for gym and studio memberships, fitness classes, home equipment, race registrations, massage, meditation and sleep apps, and nutrition counseling.", how: "Submit receipts in the Acme Perks portal within 60 days. Unused months do not roll over. Taxable as income.", elig: "All regular employees from day one." },
+    { id: "eap", cat: "Health & wellness", name: "Mental health and EAP", amount: "8 free sessions", detail: "Eight free counseling sessions per issue per year for you and household members through Acme Mind, plus unlimited coaching and self-guided programs in the app.", how: "Book directly in the Acme Mind app or call the 24/7 line. No referral and no record in your medical plan.", elig: "All employees and household members, including those who waive medical." },
+    { id: "fertility", cat: "Family", name: "Fertility and family building", amount: "$15,000 lifetime", detail: "Covers IVF, IUI, egg and sperm freezing, donor and surrogacy fees, and adoption expenses (agency, legal, travel) through Acme Family Care.", how: "Enroll with Acme Family Care; providers in their network bill them directly. Adoption expenses are reimbursed after placement.", elig: "All regular employees after 90 days, regardless of medical plan." },
+    { id: "parental", cat: "Family", name: "Paid parental leave", amount: "16 weeks", detail: "Sixteen weeks at 100% pay for birth, adoption or foster placement, for any parent. Birthing parents may add 6 to 8 weeks of short-term disability before it starts.", how: "Notify your manager and People Ops at least 30 days before the expected date where possible. Leave can be taken in two blocks within 12 months.", elig: "Regular employees after 6 months of service." },
+    { id: "backup", cat: "Family", name: "Backup child and elder care", amount: "10 days / year", detail: "In-home or center-based backup care when your regular arrangement falls through, at a $15 per day copay.", how: "Book through Acme Family Care, ideally 24 hours ahead. Same-day requests are usually filled.", elig: "All employees." },
+    { id: "commute", cat: "Money", name: "Commuter subsidy", amount: "$50 / month", detail: "On top of the pre-tax commuter account, Acme contributes $50 a month toward transit when you elect at least $25 yourself.", how: "Elect transit in the enrollment flow or in Northstar Benefits any month by the 10th.", elig: "All employees." },
+    { id: "studentloan", cat: "Money", name: "Student loan repayment", amount: "$100 / month", detail: "Acme pays $100 a month directly to your student loan servicer, tax-free under the Section 127 program, up to $5,250 a year combined with tuition assistance.", how: "Link your servicer in the Acme Perks portal. Payments begin the month after enrollment.", elig: "Regular employees after 90 days." },
+    { id: "espp", cat: "Money", name: "Employee Stock Purchase Plan", amount: "15% discount", detail: "Buy Acme stock at a 15% discount on the lower of the start or end price of each six-month offering period.", how: "Enroll in the two weeks before Feb 1 or Aug 1 through Northstar Retirement.", elig: "Regular employees after 90 days." },
+    { id: "learning", cat: "Growth", name: "Learning and development", amount: "$2,000 / year", detail: "Courses, certifications, conferences, books and coaching tied to your role or a role you are growing toward. Tuition for degree programs is covered under the same cap.", how: "Expenses over $500 need manager approval in advance. Submit receipts in the Acme Perks portal within 60 days.", elig: "All regular employees." },
+    { id: "homeoffice", cat: "Work setup", name: "Home office and internet", amount: "$500 + $50 / month", detail: "A one-time $500 for a desk, chair, monitor or peripherals, plus $50 a month toward internet and phone.", how: "The $500 is available in your first 90 days (renewed every 3 years). The monthly stipend is added to your paycheck automatically.", elig: "Remote and hybrid employees." },
+    { id: "lunch", cat: "Work setup", name: "Meals", amount: "$15 / office day", detail: "Catered lunch at Denver HQ and a $15 per day meal credit at other offices and for remote employees on days they are in a coworking space.", how: "Badge in; credits load to your Acme card automatically.", elig: "All employees." },
+    { id: "vto", cat: "Time & flexibility", name: "Volunteer time off", amount: "3 days / year", detail: "Three paid days a year to volunteer with a registered nonprofit, individually or with your team.", how: "Log the days in Workday as VTO. No approval needed beyond your manager's scheduling.", elig: "All employees." },
+    { id: "sabbatical", cat: "Time & flexibility", name: "Sabbatical", amount: "4 weeks paid", detail: "Four consecutive weeks of paid leave after every five years of service, on top of PTO.", how: "Request at least 90 days ahead. Must be taken within 18 months of becoming eligible.", elig: "Regular employees at 5, 10, 15 years and so on." },
+    { id: "legal", cat: "Money", name: "Group legal plan", amount: "$18 / month", detail: "Unlimited attorney consultations plus covered services: wills and trusts, real estate closings, traffic tickets, identity theft recovery, and family law.", how: "Elect during enrollment. Payroll deducted after tax.", elig: "All employees; covers spouse and dependents." },
+    { id: "pet", cat: "Health & wellness", name: "Pet insurance", amount: "10% discount", detail: "Accident and illness coverage for dogs and cats through PawGuard at a group discount.", how: "Enroll any time at pawguard.example/acme. Billed to you directly, not through payroll.", elig: "All employees." },
+    { id: "life", cat: "Money", name: "Life and disability insurance", amount: "2x salary free", detail: "Basic life and AD&D at 2x salary (up to $500,000) at no cost. Short-term disability pays 60% of salary for up to 26 weeks; long-term disability pays 60% to age 65. All employer paid.", how: "Automatic. Name beneficiaries in Workday. Supplemental life up to 5x salary is available during enrollment.", elig: "All regular employees from day one." }
+  ],
+  timeOff: {
+    pto: [ { years: "0 to 2", min: 0, max: 2, days: 15 }, { years: "3 to 5", min: 3, max: 5, days: 20 }, { years: "6 or more", min: 6, max: 99, days: 25 } ],
+    sick: 10, floating: 2, rolloverMultiple: 1.5,
+    holidays: [
+      ["New Year's Day", "Fri, Jan 1"], ["Martin Luther King Jr. Day", "Mon, Jan 18"], ["Presidents Day", "Mon, Feb 15"], ["Memorial Day", "Mon, May 31"],
+      ["Juneteenth (observed)", "Fri, Jun 18"], ["Independence Day (observed)", "Mon, Jul 5"], ["Labor Day", "Mon, Sep 6"], ["Thanksgiving", "Thu, Nov 25"],
+      ["Day after Thanksgiving", "Fri, Nov 26"], ["Christmas (observed)", "Fri, Dec 24"], ["Winter recharge week", "Mon, Dec 27 to Fri, Dec 31"]
+    ],
+    leave: [
+      ["Sick time", "10 days a year, available on day one", "Your own illness, medical appointments, or caring for a sick family member. Unused sick time rolls over up to 20 days."],
+      ["Parental leave", "16 weeks at 100% pay", "Birth, adoption or foster placement. Any parent. After 6 months of service."],
+      ["Short-term disability", "60% of pay, up to 26 weeks", "Non-work illness or injury, including recovery from childbirth. 7-day waiting period; sick time or PTO may cover it."],
+      ["Long-term disability", "60% of pay to age 65", "Begins when STD ends. Employer paid, so benefits are taxable."],
+      ["Bereavement", "5 days", "Immediate family; 3 days for extended family. Additional unpaid time available."],
+      ["Jury and witness duty", "Full pay, up to 20 days", "Submit the summons in Workday."],
+      ["Military leave", "Pay differential up to 24 months", "Acme pays the difference between military and base pay."],
+      ["Caregiver leave", "4 weeks at 100% pay", "Care for a seriously ill spouse, child or parent. Runs concurrently with FMLA where applicable."]
+    ]
+  },
+  lifeEvents: [
+    { id: "marriage", name: "Marriage or new domestic partnership", window: 30, changes: ["Add your spouse or partner to medical, dental and vision", "Change plans", "Enroll in or change FSA elections", "Drop coverage if you join your spouse's plan"], docs: ["Marriage certificate or domestic partner affidavit"] },
+    { id: "divorce", name: "Divorce, legal separation, or end of partnership", window: 30, changes: ["Remove your former spouse (required)", "Change coverage tier", "Adjust FSA elections"], docs: ["Divorce decree or separation agreement"] },
+    { id: "birth", name: "Birth, adoption or foster placement", window: 30, changes: ["Add the child, retroactive to the date of birth or placement", "Change plans", "Start or increase a Dependent Care FSA", "Add supplemental life"], docs: ["Birth certificate, hospital record, or placement letter"] },
+    { id: "death", name: "Death of a dependent", window: 30, changes: ["Remove the dependent", "Change coverage tier", "Adjust FSA elections"], docs: ["Death certificate"] },
+    { id: "losscoverage", name: "Loss of other coverage", window: 30, changes: ["Enroll yourself and dependents who lost coverage", "Change plans", "Start an FSA"], docs: ["Letter from the prior plan showing the coverage end date"] },
+    { id: "lossmedicaid", name: "Loss of Medicaid or CHIP eligibility", window: 60, changes: ["Enroll yourself and affected dependents"], docs: ["Notice of termination from the state agency"] },
+    { id: "gaincoverage", name: "Gain of other coverage", window: 30, changes: ["Drop medical, dental or vision for those newly covered", "Stop Health FSA contributions"], docs: ["Proof of new coverage with effective date"] },
+    { id: "age26", name: "Dependent turns 26", window: 30, changes: ["The child is removed at the end of their birth month (automatic)", "COBRA offered to the child for 36 months", "Change coverage tier"], docs: ["None; Workday triggers this automatically"] },
+    { id: "move", name: "Move that changes network availability", window: 30, changes: ["Change medical plans if your current plan has no in-network providers in your new area"], docs: ["Lease, deed or utility bill with the new address"] },
+    { id: "status", name: "Change in employment status (part time to full time, or the reverse)", window: 30, changes: ["Enroll or drop coverage consistent with the new eligibility", "Adjust FSA and 401(k) elections"], docs: ["None; Workday records the status change"] },
+    { id: "dcfsa", name: "Change in child care cost or provider", window: 30, changes: ["Start, stop, increase or decrease the Dependent Care FSA only"], docs: ["New provider agreement or rate notice"] }
+  ],
+  faq: [
+    ["Do I have to enroll if I don't want to change anything?", "Medical, dental, vision and supplemental life roll over automatically. HSA, FSA and commuter elections do not. If you want an FSA or HSA contribution in 2027, you must elect it during open enrollment."],
+    ["When does coverage start for new hires?", "On your first day of work. You have 30 days from your hire date to enroll; if you miss the window you get default coverage (Core HDHP, employee only) until the next open enrollment or a life event."],
+    ["Can I be on the Core HDHP and still have an FSA?", "Only a Limited Purpose FSA, which covers dental and vision. A general-purpose Health FSA disqualifies you from HSA contributions, including Acme's deposit."],
+    ["How is Acme's HSA deposit paid?", "The full amount is deposited the first payroll in January for employees enrolled at that time. Mid-year hires receive a prorated amount the month after their coverage begins."],
+    ["Is my domestic partner eligible?", "Yes. Registered domestic partners and partners who sign the Acme affidavit of domestic partnership are treated like spouses. Note that the value of partner coverage is taxable income under federal law unless the partner is your tax dependent."],
+    ["What happens to my benefits if I leave Acme?", "Medical, dental and vision end on the last day of the month you leave; COBRA continuation is offered for 18 months. Your HSA balance is yours. FSA claims must be incurred by your termination date unless you elect COBRA for the FSA. Vested 401(k) balances can stay in the plan or roll over."],
+    ["How do I find out if my doctor is in network?", "Use the Meridian Health provider search and select the Meridian National PPO network. All three Acme plans use that network. For dental, search BrightSmile PPO; for vision, ClearView Choice."],
+    ["Does the wellness stipend cover my Peloton subscription?", "Yes. App and connected-fitness subscriptions count, as do equipment purchases. The equipment itself (the bike) counts too, up to the monthly stipend amount spread over the months you claim it."],
+    ["Can I change my 401(k) rate during the year?", "Yes, any time at Northstar Retirement. Changes apply to the next available payroll. The match is calculated each pay period, so spreading contributions across the year avoids missing match."],
+    ["I'm getting married in March. Should I add my spouse now?", "No. Open enrollment elections take effect Jan 1 and your spouse is not eligible until the marriage date. Enroll yourself now, then report the marriage within 30 days of the wedding to add them."],
+    ["What is the opt-out credit?", "If you waive medical coverage and attest that you have other coverage, Acme pays you $75 a month ($34.62 per paycheck) as taxable income."],
+    ["Are premiums taken pre-tax?", "Medical, dental and vision premiums, HSA, FSA and commuter contributions are pre-tax under the Section 125 plan. Supplemental life over $50,000, the legal plan and domestic partner coverage are after tax."],
+    ["How many pay periods are there?", "26. Benefits deductions are taken from every paycheck. In years with 27 pay dates, the 27th check has no benefit deductions."],
+    ["Who do I call if a claim is denied?", "Call the carrier first; the number is on your ID card. If it is not resolved in two calls, open a ticket with the Benefits Help Desk and the Acme benefits advocate will work it with the carrier on your behalf."]
+  ],
+  glossary: [
+    ["Deductible", "What you pay for covered care each year before the plan starts sharing costs. Preventive care and most copays bypass it."],
+    ["Coinsurance", "The percentage you pay after meeting the deductible. 10% coinsurance on a $1,000 bill is $100."],
+    ["Copay", "A flat fee for a service, such as $25 for a primary care visit. Copays count toward your out-of-pocket maximum."],
+    ["Out-of-pocket maximum", "The most you pay in a year for in-network covered care. After this, the plan pays 100%."],
+    ["Embedded vs. aggregate deductible", "Embedded: each family member has their own individual deductible within the family total. Aggregate: the whole family shares one deductible before anyone's coinsurance kicks in. The Core HDHP is aggregate; both PPOs are embedded."],
+    ["HDHP", "High-deductible health plan. A plan design the IRS defines (minimum $1,750 individual deductible in 2027) that makes you eligible to contribute to an HSA."],
+    ["HSA", "Health Savings Account. A tax-free account you own, funded by you and Acme, for medical expenses now or in retirement."],
+    ["FSA", "Flexible Spending Account. A pre-tax account funded through payroll with a use-it-or-lose-it rule, softened by a $700 carryover."],
+    ["Premium", "The amount deducted from your paycheck for coverage. Acme pays the rest of the total premium."],
+    ["Qualifying life event", "An IRS-recognized change (marriage, birth, loss of coverage) that lets you change elections mid-year within 30 days."],
+    ["Evidence of insurability", "A health questionnaire the life insurer requires for coverage above a guaranteed amount."],
+    ["COBRA", "Federal law that lets you continue group health coverage at your own cost for 18 to 36 months after leaving."]
+  ],
+  contacts: [
+    { name: "Benefits Help Desk", role: "First stop for any benefits question", lines: ["benefits@acmecorp.example", "Ext. 4-HELP (4-4357)", "Mon to Fri, 7am to 6pm Mountain"] },
+    { name: "Meridian Health", role: "Medical claims, ID cards, provider search", lines: ["Group 884120", "1-800-555-0142", "meridianhealth.example"] },
+    { name: "BrightSmile Dental", role: "Dental claims and providers", lines: ["Group 220917", "1-800-555-0168"] },
+    { name: "ClearView Vision", role: "Vision claims and providers", lines: ["Group CV-77310", "1-800-555-0191"] },
+    { name: "Northstar Benefits", role: "HSA, FSA, commuter accounts", lines: ["1-800-555-0123", "northstar.example/acme"] },
+    { name: "Acme Mind", role: "Mental health and EAP, 24/7", lines: ["1-800-555-0199", "Text MIND to 55555"] }
+  ]
+};
+
+/* ============================================================
+   Helpers
+   ============================================================ */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+const money = (n, dec = 0) => "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+const money2 = n => money(n, 2);
+const fmtDate = d => d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+const parseDate = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const tierLabel = id => DATA.tiers.find(t => t.id === id).label;
+const isFamilyTier = id => id !== "ee";
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("acme-benefits:" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("acme-benefits:" + k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem("acme-benefits:" + k); } catch (e) {} }
+};
+let toastTimer;
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2200); }
+
+/* ============================================================
+   App state
+   ============================================================ */
+const state = {
+  tier: store.get("tier", "ee"),
+  perkFilter: "All",
+  enroll: null,
+  step: 1,
+  submitted: null
+};
+function emptyEnroll() {
+  return { name: "", empId: "", location: "", salary: "", dob: "", tier: state.tier, deps: [], medical: "", waiveAck: false, dental: "", vision: "",
+           hsa: 0, fsa: 0, dcfsa: 0, transit: 0, parking: 0, life: 0, legal: false, pet: false, attest: false };
+}
+
+/* ============================================================
+   Theme
+   ============================================================ */
+(function initTheme() {
+  const saved = store.get("theme", null);
+  if (saved) document.documentElement.setAttribute("data-theme", saved);
+  $("#theme-toggle").addEventListener("click", () => {
+    const cur = document.documentElement.getAttribute("data-theme");
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const next = cur ? (cur === "dark" ? "light" : "dark") : (prefersDark ? "light" : "dark");
+    document.documentElement.setAttribute("data-theme", next);
+    store.set("theme", next);
+  });
+})();
+
+/* ============================================================
+   Routing
+   ============================================================ */
+const ROUTES = ["home", "medical", "dental-vision", "accounts", "retirement", "perks", "time-off", "estimator", "enroll", "life-events", "help"];
+function route() {
+  let h = (location.hash || "#home").slice(1);
+  if (!ROUTES.includes(h)) h = "home";
+  $$(".view").forEach(v => v.classList.toggle("active", v.dataset.view === h));
+  $$(".nav a").forEach(a => { if (a.dataset.route === h) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  window.scrollTo({ top: 0 });
+  if (h === "enroll") renderEnroll();
+}
+window.addEventListener("hashchange", route);
+
+/* ============================================================
+   Open enrollment countdown + key dates
+   ============================================================ */
+function renderOE() {
+  const now = new Date();
+  const start = parseDate(DATA.openEnrollment.start);
+  const end = parseDate(DATA.openEnrollment.end); end.setHours(23, 59, 59, 999);
+  const dayMs = 86400000;
+  const total = Math.round((end - start) / dayMs);
+  let days, label, status, pct;
+  if (now < start) { days = Math.ceil((start - now) / dayMs); label = "days until it opens"; status = "Elections cannot be made yet. Use this time to compare plans and run the estimator."; pct = 0; }
+  else if (now <= end) { days = Math.ceil((end - now) / dayMs); label = days === 1 ? "day left" : "days left"; status = "Enrollment is open. Submit before 11:59pm Mountain on Dec 18."; pct = Math.min(100, Math.round(((now - start) / (end - start)) * 100)); }
+  else { days = 0; label = "days left"; status = "Open enrollment is closed. Changes now require a qualifying life event."; pct = 100; $("#enroll-closed-notice").style.display = "block"; }
+  $("#oe-days").textContent = days; $("#oe-label").textContent = label; $("#oe-status").textContent = status; $("#oe-bar").style.width = pct + "%";
+  const dates = [
+    ["Nov 30, 2026", "Open enrollment opens", new Date(2026, 10, 30)],
+    ["Dec 18, 2026", "Open enrollment closes, 11:59pm MT", new Date(2026, 11, 18)],
+    ["Dec 31, 2026", "ID cards arrive from carriers", new Date(2026, 11, 31)],
+    ["Jan 1, 2027", "New elections take effect", new Date(2027, 0, 1)],
+    ["Jan 15, 2027", "Acme's HSA deposit posts", new Date(2027, 0, 15)],
+    ["Mar 31, 2027", "Deadline for 2026 FSA claims", new Date(2027, 2, 31)]
+  ];
+  $("#key-dates").innerHTML = dates.map(([d, t, dt]) => `<div class="tl ${dt < now ? "past" : ""}"><b>${d}</b><span class="small muted">${t}</span></div>`).join("");
+}
+
+/* ============================================================
+   Tier switches (shared across pages)
+   ============================================================ */
+function renderTierSwitches() {
+  $$("[data-tier-switch]").forEach(w => {
+    w.innerHTML = DATA.tiers.map(t => `<button type="button" data-tier="${t.id}" aria-pressed="${t.id === state.tier}">${t.label}</button>`).join("");
+    $$("button", w).forEach(b => b.addEventListener("click", () => setTier(b.dataset.tier)));
+  });
+}
+function setTier(id) {
+  state.tier = id; store.set("tier", id);
+  $$("[data-tier-switch] button").forEach(b => b.setAttribute("aria-pressed", b.dataset.tier === id));
+  renderMedical(); renderDentalVision(); renderEstimator();
+  if (state.enroll && !state.submitted) { state.enroll.tier = id; const sel = $("#e-tier"); if (sel) sel.value = id; renderSummary(); }
+}
+
+/* ============================================================
+   Medical
+   ============================================================ */
+function renderMedical() {
+  const t = state.tier, fam = isFamilyTier(t);
+  $("#medical-cards").innerHTML = DATA.medical.map(p => `
+    <article class="card plan" aria-labelledby="mp-${p.id}">
+      <span class="pill accent tag">${p.tag}</span>
+      <h3 id="mp-${p.id}">${p.name}</h3>
+      <p class="muted small">${p.tagline}</p>
+      <div class="price num">${money2(p.premium[t])}<small> / paycheck</small></div>
+      <dl class="kv">
+        <dt>Deductible</dt><dd class="num">${money(fam ? p.deductible.fam : p.deductible.ind)}</dd>
+        <dt>Out-of-pocket max</dt><dd class="num">${money(fam ? p.oopMax.fam : p.oopMax.ind)}</dd>
+        <dt>Coinsurance</dt><dd>${Math.round(p.coins * 100)}%</dd>
+        ${p.hsa ? `<dt>Acme HSA deposit</dt><dd class="num">${money(fam ? p.hsaSeed.fam : p.hsaSeed.ind)}</dd>` : ""}
+      </dl>
+      <ul>${p.bullets.map(b => `<li>${b}</li>`).join("")}</ul>
+      <details><summary>Full details</summary>
+        <dl class="kv" style="margin-top:8px">
+          <dt>Primary care</dt><dd>${p.pcp}</dd><dt>Specialist</dt><dd>${p.specialist}</dd><dt>Urgent care</dt><dd>${p.urgent}</dd>
+          <dt>Emergency room</dt><dd>${p.er}</dd><dt>Virtual visits</dt><dd>${p.telehealth}</dd><dt>Prescriptions</dt><dd style="text-align:left">${p.rx}</dd>
+          <dt>Out of network</dt><dd style="text-align:left">${p.oon}</dd><dt>Carrier</dt><dd>${p.carrier}</dd>
+        </dl></details>
+      <a class="btn secondary sm" href="#enroll" data-pick-medical="${p.id}" style="align-self:flex-start">Choose ${p.name}</a>
+    </article>`).join("");
+  $$("[data-pick-medical]").forEach(a => a.addEventListener("click", () => { ensureEnroll(); state.enroll.medical = a.dataset.pickMedical; saveEnroll(); }));
+  const rows = [
+    ["Per-paycheck premium", p => money2(p.premium[t])],
+    ["Annual premium", p => money(p.premium[t] * DATA.payPeriods)],
+    ["Deductible (" + (fam ? "family" : "individual") + ")", p => money(fam ? p.deductible.fam : p.deductible.ind)],
+    ["Out-of-pocket maximum", p => money(fam ? p.oopMax.fam : p.oopMax.ind)],
+    ["Coinsurance after deductible", p => Math.round(p.coins * 100) + "%"],
+    ["Preventive care", () => "100% covered"],
+    ["Primary care visit", p => p.pcp], ["Specialist visit", p => p.specialist], ["Urgent care", p => p.urgent], ["Emergency room", p => p.er],
+    ["Virtual visits", p => p.telehealth], ["Prescriptions", p => p.rx],
+    ["HSA eligible", p => p.hsa ? "Yes" : "No"], ["Acme HSA deposit", p => p.hsa ? money(fam ? p.hsaSeed.fam : p.hsaSeed.ind) : "n/a"],
+    ["Health FSA eligible", p => p.hsa ? "Limited purpose only" : "Yes"],
+    ["Out of network", p => p.oon], ["Network", () => "Meridian National PPO"]
+  ];
+  $("#medical-table").innerHTML = `<thead><tr><th>${esc(tierLabel(t))}</th>${DATA.medical.map(p => `<th>${p.name}</th>`).join("")}</tr></thead><tbody>${rows.map(([l, f]) => `<tr><td>${l}</td>${DATA.medical.map(p => `<td>${f(p)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+}
+
+/* ============================================================
+   Dental & vision
+   ============================================================ */
+function renderDentalVision() {
+  const t = state.tier;
+  $("#dental-cards").innerHTML = DATA.dental.map(p => `
+    <article class="card plan"><h3>${p.name}</h3><p class="muted small">${p.carrier}</p>
+      <div class="price num">${money2(p.premium[t])}<small> / paycheck</small></div>
+      <ul>${p.bullets.map(b => `<li>${b}</li>`).join("")}</ul>
+      <a class="btn secondary sm" href="#enroll" data-pick-dental="${p.id}" style="align-self:flex-start">Choose ${p.name}</a></article>`).join("");
+  $$("[data-pick-dental]").forEach(a => a.addEventListener("click", () => { ensureEnroll(); state.enroll.dental = a.dataset.pickDental; saveEnroll(); }));
+  const drows = [["Per-paycheck premium", p => money2(p.premium[t])], ["Annual deductible (per person)", p => money(p.deductible)], ["Annual maximum (per person)", p => money(p.annualMax)],
+    ["Preventive (cleanings, exams, X-rays)", p => p.preventive], ["Basic (fillings, extractions, root canals)", p => p.basic], ["Major (crowns, bridges, dentures)", p => p.major], ["Orthodontia", p => p.ortho], ["Implants", p => p.implants], ["Network", () => "BrightSmile PPO; out-of-network paid at the same percentages of usual and customary charges"]];
+  $("#dental-table").innerHTML = `<thead><tr><th>${esc(tierLabel(t))}</th>${DATA.dental.map(p => `<th>${p.name}</th>`).join("")}</tr></thead><tbody>${drows.map(([l, f]) => `<tr><td>${l}</td>${DATA.dental.map(p => `<td>${f(p)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+  $("#vision-cards").innerHTML = DATA.vision.map(p => `
+    <article class="card plan"><h3>${p.name}</h3><p class="muted small">${p.carrier}</p>
+      <div class="price num">${money2(p.premium[t])}<small> / paycheck</small></div>
+      <ul>${p.bullets.map(b => `<li>${b}</li>`).join("")}</ul>
+      <a class="btn secondary sm" href="#enroll" data-pick-vision="${p.id}" style="align-self:flex-start">Choose vision</a></article>`).join("") +
+    `<div class="card flat"><h3>Not sure you need vision?</h3><p class="muted">At ${money2(DATA.vision[0].premium.ee)} a paycheck for employee-only coverage, the plan pays for itself with one exam. Every medical plan also covers a pediatric eye exam at 100%, so children under 19 get an exam without vision enrollment.</p></div>`;
+  $$("[data-pick-vision]").forEach(a => a.addEventListener("click", () => { ensureEnroll(); state.enroll.vision = a.dataset.pickVision; saveEnroll(); }));
+  const vrows = [["Per-paycheck premium", p => money2(p.premium[t])], ["Eye exam", p => p.exam], ["Frames", p => p.frames], ["Lenses", p => p.lenses], ["Contacts", p => p.contacts], ["LASIK", p => p.lasik], ["Out of network", p => p.oon]];
+  $("#vision-table").innerHTML = `<thead><tr><th>${esc(tierLabel(t))}</th>${DATA.vision.map(p => `<th>${p.name}</th>`).join("")}</tr></thead><tbody>${vrows.map(([l, f]) => `<tr><td>${l}</td>${DATA.vision.map(p => `<td>${f(p)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+}
+
+/* ============================================================
+   Accounts
+   ============================================================ */
+function renderAccounts() {
+  $("#account-cards").innerHTML = DATA.accounts.map(a => `
+    <article class="card"><h3>${a.name}</h3><p class="small muted">Administered by ${a.vendor}</p>
+      <dl class="kv"><dt>2027 limit</dt><dd style="text-align:left">${a.limit}</dd><dt>Also</dt><dd style="text-align:left">${a.extra}</dd></dl>
+      <p class="small"><strong>Who can use it:</strong> ${a.eligibility}</p>
+      <ul class="small muted" style="margin:0;padding-left:18px">${a.rules.map(r => `<li>${r}</li>`).join("")}</ul></article>`).join("");
+  const calc = () => {
+    const c = Number($("#tax-contrib").value) || 0, f = Number($("#tax-rate").value) / 100, s = (Number($("#tax-state").value) || 0) / 100;
+    $("#tax-savings").textContent = money(Math.round(c * (f + s + 0.0765)));
+  };
+  ["#tax-contrib", "#tax-rate", "#tax-state"].forEach(id => $(id).addEventListener("input", calc)); calc();
+}
+
+/* ============================================================
+   Retirement
+   ============================================================ */
+function matchFor(salary, pct) {
+  const r = DATA.retirement;
+  const full = Math.min(pct, r.matchFull) * 1.0;
+  const half = Math.max(0, Math.min(pct, r.matchFull + r.matchHalf) - r.matchFull) * 0.5;
+  return salary * (full + half);
+}
+function renderRetirement() {
+  const calc = () => {
+    const salary = Number($("#k-salary").value) || 0, pct = Number($("#k-pct").value) / 100, over50 = $("#k-50").checked;
+    $("#k-pct-label").textContent = Math.round(pct * 100);
+    const limit = DATA.retirement.limit + (over50 ? DATA.retirement.catchUp : 0);
+    const raw = salary * pct, emp = Math.min(raw, limit), match = matchFor(salary, pct);
+    $("#k-emp").textContent = money(Math.round(emp)); $("#k-match").textContent = money(Math.round(match)); $("#k-total").textContent = money(Math.round(emp + match)); $("#k-pay").textContent = money2(emp / DATA.payPeriods);
+    let note = "";
+    if (pct < 0.06) note = `You are leaving match on the table. At 6% Acme would add ${money(Math.round(matchFor(salary, 0.06)))} a year instead of ${money(Math.round(match))}.`;
+    else if (raw > limit) note = `Your rate exceeds the ${money(limit)} IRS limit; contributions stop automatically once you reach it. Spread contributions across the year to keep collecting match every pay period.`;
+    else note = "You are capturing the full 5% match.";
+    $("#k-note").textContent = note;
+  };
+  ["#k-salary", "#k-pct", "#k-50"].forEach(id => $(id).addEventListener("input", calc)); calc();
+}
+
+/* ============================================================
+   Perks
+   ============================================================ */
+function renderPerks() {
+  const cats = ["All", ...Array.from(new Set(DATA.perks.map(p => p.cat)))];
+  $("#perk-filters").innerHTML = cats.map(c => `<button type="button" class="chip" data-cat="${c}" aria-pressed="${c === state.perkFilter}">${c}</button>`).join("");
+  $$("#perk-filters .chip").forEach(b => b.addEventListener("click", () => { state.perkFilter = b.dataset.cat; renderPerks(); }));
+  const list = DATA.perks.filter(p => state.perkFilter === "All" || p.cat === state.perkFilter);
+  $("#perk-cards").innerHTML = list.map(p => `
+    <button type="button" class="card perk" data-perk="${p.id}" style="text-align:left;cursor:pointer">
+      <span class="cat">${p.cat}</span><h3>${p.name}</h3><div class="amt">${p.amount}</div><p class="muted small">${p.detail.split(". ")[0]}.</p></button>`).join("");
+  $$("[data-perk]").forEach(b => b.addEventListener("click", () => openPerk(b.dataset.perk)));
+}
+function openPerk(id) {
+  const p = DATA.perks.find(x => x.id === id);
+  openModal(`<span class="cat eyebrow">${p.cat}</span><h3 id="modal-title">${p.name}</h3><div class="perk"><div class="amt">${p.amount}</div></div>
+    <p>${p.detail}</p><h4>How to use it</h4><p class="muted">${p.how}</p><h4>Who is eligible</h4><p class="muted">${p.elig}</p>`);
+}
+function openModal(html) { $("#modal-content").innerHTML = html; $("#modal").classList.add("open"); $("#modal-close").focus(); }
+$("#modal-close").addEventListener("click", () => $("#modal").classList.remove("open"));
+$("#modal").addEventListener("click", e => { if (e.target === $("#modal")) $("#modal").classList.remove("open"); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { $("#modal").classList.remove("open"); $("#search-results").classList.remove("open"); } });
+
+/* ============================================================
+   Time off
+   ============================================================ */
+function ptoDays(years) { const b = DATA.timeOff.pto.find(r => years >= r.min && years <= r.max); return b ? b.days : DATA.timeOff.pto[0].days; }
+function renderTimeOff() {
+  $("#pto-table").innerHTML = `<thead><tr><th>Years of service</th><th class="num">Days per year</th><th class="num">Hours per paycheck</th><th class="num">Max balance</th></tr></thead><tbody>${DATA.timeOff.pto.map(r => `<tr><td>${r.years}</td><td class="num">${r.days}</td><td class="num">${(r.days * 8 / DATA.payPeriods).toFixed(2)}</td><td class="num">${r.days * 8 * DATA.timeOff.rolloverMultiple} hrs</td></tr>`).join("")}</tbody>`;
+  const calc = () => { const y = Math.max(0, Number($("#pto-years").value) || 0), d = ptoDays(y); $("#pto-days").textContent = d + " days (" + d * 8 + " hours)"; $("#pto-per").textContent = (d * 8 / DATA.payPeriods).toFixed(2) + " hours"; $("#pto-cap").textContent = (d * 8 * DATA.timeOff.rolloverMultiple) + " hours"; };
+  $("#pto-years").addEventListener("input", calc); calc();
+  $("#holiday-table").innerHTML = `<thead><tr><th>Holiday</th><th>2027 date</th></tr></thead><tbody>${DATA.timeOff.holidays.map(([n, d]) => `<tr><td>${n}</td><td>${d}</td></tr>`).join("")}<tr><td>Floating holidays</td><td>2 days, any time, scheduled with your manager</td></tr></tbody>`;
+  $("#leave-table").innerHTML = `<thead><tr><th>Leave</th><th>Amount</th><th>Details</th></tr></thead><tbody>${DATA.timeOff.leave.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="muted">${r[2]}</td></tr>`).join("")}</tbody>`;
+}
+
+/* ============================================================
+   Estimator
+   ============================================================ */
+function estimate(plan, tier, spend, creditHsa) {
+  const fam = isFamilyTier(tier);
+  const ded = fam ? plan.deductible.fam : plan.deductible.ind;
+  const oop = fam ? plan.oopMax.fam : plan.oopMax.ind;
+  const premium = plan.premium[tier] * DATA.payPeriods;
+  const care = Math.min(oop, Math.min(spend, ded) + plan.coins * Math.max(0, spend - ded));
+  const seed = (plan.hsa && creditHsa) ? (fam ? plan.hsaSeed.fam : plan.hsaSeed.ind) : 0;
+  return { premium, care, seed, total: premium + care - seed };
+}
+function renderEstimator() {
+  const spend = Number($("#est-spend").value), credit = $("#est-hsa").checked, t = state.tier;
+  $("#est-spend-label").textContent = money(spend);
+  const results = DATA.medical.map(p => ({ p, r: estimate(p, t, spend, credit) }));
+  const max = Math.max(...results.map(x => x.r.premium + x.r.care), 1);
+  const best = results.reduce((a, b) => (b.r.total < a.r.total ? b : a));
+  $("#est-bars").innerHTML = results.map(({ p, r }) => `
+    <div class="bar-row">
+      <div><strong>${p.name}</strong>${p === best.p ? ' <span class="pill good">Lowest</span>' : ""}<div class="small muted num">Premiums ${money(r.premium)} + care ${money(Math.round(r.care))}${r.seed ? " - HSA deposit " + money(r.seed) : ""}</div></div>
+      <div class="bar-track" aria-hidden="true"><div class="bar-seg prem" style="width:${(r.premium / max) * 100}%">${r.premium / max > 0.12 ? money(r.premium) : ""}</div><div class="bar-seg oop" style="width:${(r.care / max) * 100}%">${r.care / max > 0.12 ? money(Math.round(r.care)) : ""}</div></div>
+      <div class="bar-total num">${money(Math.round(r.total))}</div>
+    </div>`).join("");
+  const sorted = [...results].sort((a, b) => a.r.total - b.r.total);
+  const diff = Math.round(sorted[1].r.total - sorted[0].r.total);
+  $("#est-verdict").innerHTML = `For <strong>${esc(tierLabel(t))}</strong> coverage with about <strong>${money(spend)}</strong> of care, <strong>${best.p.name}</strong> is estimated to cost the least, ${money(diff)} less than ${sorted[1].p.name} over the year.` + (best.p.hsa && credit ? " Remember the HSA deposit only helps if you keep it; it is counted here as money in your pocket." : "");
+}
+$("#est-spend").addEventListener("input", () => { $("#est-preset").value = ""; renderEstimator(); });
+$("#est-preset").addEventListener("change", e => { if (e.target.value) { $("#est-spend").value = e.target.value; renderEstimator(); } });
+$("#est-hsa").addEventListener("change", renderEstimator);
+
+/* ============================================================
+   Life events
+   ============================================================ */
+function renderLifeEvents() {
+  $("#le-type").innerHTML = `<option value="">Select an event</option>` + DATA.lifeEvents.map(e => `<option value="${e.id}">${e.name}</option>`).join("");
+  const update = () => {
+    const ev = DATA.lifeEvents.find(e => e.id === $("#le-type").value);
+    const d = $("#le-date").value ? parseDate($("#le-date").value) : null;
+    if (!ev) { $("#le-detail").innerHTML = `<h3>What you can change</h3><p class="muted">Select an event on the left. Each event allows only changes consistent with it: a new baby lets you add the baby and move plans, but not drop your spouse.</p>`; $("#le-deadline").textContent = "Pick an event and date to see your deadline."; $("#le-deadline").className = "notice"; return; }
+    $("#le-detail").innerHTML = `<h3>${ev.name}</h3><h4>Allowed changes</h4><ul class="muted" style="margin:0;padding-left:18px">${ev.changes.map(c => `<li>${c}</li>`).join("")}</ul><h4>Documents to upload</h4><ul class="muted" style="margin:0;padding-left:18px">${ev.docs.map(c => `<li>${c}</li>`).join("")}</ul><p class="small muted">Reporting window: ${ev.window} days from the event.</p>`;
+    if (!d) { $("#le-deadline").textContent = `Enter the event date. You will have ${ev.window} days from it to report the change.`; $("#le-deadline").className = "notice"; return; }
+    const deadline = new Date(d); deadline.setDate(deadline.getDate() + ev.window);
+    const now = new Date(); now.setHours(0, 0, 0, 0);
+    const left = Math.ceil((deadline - now) / 86400000);
+    if (d > now) { $("#le-deadline").textContent = `That date is in the future. Once it happens, report it by ${fmtDate(deadline)}.`; $("#le-deadline").className = "notice"; }
+    else if (left >= 0) { $("#le-deadline").textContent = `Report by ${fmtDate(deadline)}. That is ${left} day${left === 1 ? "" : "s"} from today.`; $("#le-deadline").className = "notice" + (left <= 7 ? " warn" : ""); }
+    else { $("#le-deadline").textContent = `The ${ev.window}-day window closed on ${fmtDate(deadline)}. Contact the Benefits Help Desk; late changes are only possible in limited cases, otherwise wait for open enrollment.`; $("#le-deadline").className = "notice bad"; }
+  };
+  $("#le-type").addEventListener("change", update); $("#le-date").addEventListener("input", update); update();
+}
+
+/* ============================================================
+   Help: contacts, FAQ, glossary
+   ============================================================ */
+function renderHelp() {
+  $("#contact-cards").innerHTML = DATA.contacts.map(c => `<div class="card"><h3>${c.name}</h3><p class="small muted">${c.role}</p><p class="small">${c.lines.join("<br>")}</p></div>`).join("");
+  renderFaq("");
+  $("#faq-filter").addEventListener("input", e => renderFaq(e.target.value));
+  $("#glossary").innerHTML = DATA.glossary.map(([t, d]) => `<div class="card flat" id="gl-${t.toLowerCase().replace(/[^a-z]+/g, "-")}"><h4>${t}</h4><p class="muted small">${d}</p></div>`).join("");
+}
+function highlight(text, q) { if (!q) return text; const re = new RegExp("(" + q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "ig"); return text.replace(re, "<mark>$1</mark>"); }
+function renderFaq(q) {
+  q = q.trim();
+  const items = DATA.faq.filter(([a, b]) => !q || (a + " " + b).toLowerCase().includes(q.toLowerCase()));
+  $("#faq-list").innerHTML = items.length ? items.map(([a, b], i) => `<details id="faq-${DATA.faq.findIndex(x => x[0] === a)}" ${q ? "open" : ""}><summary>${highlight(esc(a), q)}</summary><p>${highlight(esc(b), q)}</p></details>`).join("") : `<p class="muted">No questions match. Try different words, or contact the Benefits Help Desk.</p>`;
+}
+
+/* ============================================================
+   Global search
+   ============================================================ */
+function buildIndex() {
+  const idx = [];
+  DATA.medical.forEach(p => idx.push({ kind: "Medical plan", title: p.name, text: p.tagline + " " + p.bullets.join(" "), route: "medical" }));
+  DATA.dental.forEach(p => idx.push({ kind: "Dental plan", title: p.name, text: p.bullets.join(" "), route: "dental-vision" }));
+  DATA.vision.forEach(p => idx.push({ kind: "Vision plan", title: p.name, text: p.bullets.join(" "), route: "dental-vision" }));
+  DATA.accounts.forEach(a => idx.push({ kind: "Account", title: a.name, text: a.eligibility + " " + a.rules.join(" "), route: "accounts" }));
+  DATA.perks.forEach(p => idx.push({ kind: "Perk", title: p.name, text: p.detail + " " + p.how + " " + p.elig, route: "perks", perk: p.id }));
+  DATA.faq.forEach(([a, b], i) => idx.push({ kind: "FAQ", title: a, text: b, route: "help", faq: i }));
+  DATA.glossary.forEach(([t, d]) => idx.push({ kind: "Glossary", title: t, text: d, route: "help" }));
+  DATA.lifeEvents.forEach(e => idx.push({ kind: "Life event", title: e.name, text: e.changes.join(" "), route: "life-events", le: e.id }));
+  DATA.timeOff.leave.forEach(r => idx.push({ kind: "Time off", title: r[0], text: r[1] + " " + r[2], route: "time-off" }));
+  idx.push({ kind: "Retirement", title: "401(k) match", text: "100% of the first 4% and 50% of the next 2%. Vesting. Northstar Retirement. ESPP stock purchase.", route: "retirement" });
+  idx.push({ kind: "Tool", title: "Cost estimator", text: "Compare total annual cost of medical plans premiums deductible out-of-pocket", route: "estimator" });
+  idx.push({ kind: "Tool", title: "Enrollment", text: "Enroll elect choose plans dependents submit", route: "enroll" });
+  return idx;
+}
+const INDEX = buildIndex();
+function runSearch(q) {
+  const box = $("#search-results");
+  q = q.trim().toLowerCase();
+  if (q.length < 2) { box.classList.remove("open"); return; }
+  const hits = INDEX.map(it => { const t = it.title.toLowerCase(), x = it.text.toLowerCase(); let s = 0; if (t.includes(q)) s += 10; if (x.includes(q)) s += 3; q.split(/\s+/).forEach(w => { if (w.length > 2 && (t.includes(w) || x.includes(w))) s += 1; }); return { it, s }; }).filter(h => h.s > 0).sort((a, b) => b.s - a.s).slice(0, 8);
+  box.innerHTML = hits.length ? hits.map((h, i) => `<button type="button" role="option" data-i="${i}"><span class="kind">${h.it.kind}</span><div>${esc(h.it.title)}</div><div class="small muted">${esc(h.it.text.slice(0, 110))}${h.it.text.length > 110 ? "…" : ""}</div></button>`).join("") : `<div class="empty">Nothing matched "${esc(q)}". Try "HSA", "gym", "parental" or "deductible".</div>`;
+  box.classList.add("open");
+  $$("button", box).forEach(b => b.addEventListener("click", () => { const it = hits[Number(b.dataset.i)].it; goTo(it); box.classList.remove("open"); $("#global-search").value = ""; }));
+}
+function goTo(it) {
+  location.hash = "#" + it.route;
+  setTimeout(() => {
+    if (it.perk) openPerk(it.perk);
+    if (it.faq !== undefined) { const d = $("#faq-" + it.faq); if (d) { d.open = true; d.scrollIntoView({ behavior: "smooth", block: "center" }); } }
+    if (it.le) { $("#le-type").value = it.le; $("#le-type").dispatchEvent(new Event("change")); }
+  }, 50);
+}
+$("#global-search").addEventListener("input", e => runSearch(e.target.value));
+$("#global-search").addEventListener("focus", e => runSearch(e.target.value));
+document.addEventListener("click", e => { if (!e.target.closest(".search")) $("#search-results").classList.remove("open"); });
+
+/* ============================================================
+   Enrollment wizard
+   ============================================================ */
+const STEPS = ["About you", "Dependents", "Medical", "Dental & vision", "Accounts & extras", "Review"];
+function ensureEnroll() { if (!state.enroll) state.enroll = Object.assign(emptyEnroll(), store.get("enroll", {})); }
+function saveEnroll() { store.set("enroll", state.enroll); store.set("step", state.step); }
+function ageOn(dobStr, ref) { const d = parseDate(dobStr); let a = ref.getFullYear() - d.getFullYear(); const m = ref.getMonth() - d.getMonth(); if (m < 0 || (m === 0 && ref.getDate() < d.getDate())) a--; return a; }
+const effectiveDate = () => parseDate(DATA.openEnrollment.effective);
+
+let enrollBuilt = false;
+function renderEnroll() {
+  ensureEnroll();
+  if (!enrollBuilt) { buildEnrollForm(); enrollBuilt = true; }
+  state.step = store.get("step", state.step);
+  if (state.submitted) { showStep(6); showConfirmation(); return; }
+  showStep(state.step);
+}
+function buildEnrollForm() {
+  const e = state.enroll;
+  $("#e-tier").innerHTML = DATA.tiers.map(t => `<option value="${t.id}">${t.label}</option>`).join("");
+  $("#e-name").value = e.name; $("#e-id").value = e.empId; $("#e-location").value = e.location; $("#e-salary").value = e.salary; $("#e-dob").value = e.dob; $("#e-tier").value = e.tier || state.tier;
+  ["#e-name", "#e-id", "#e-location", "#e-salary", "#e-dob"].forEach(id => $(id).addEventListener("input", () => { const k = { "#e-name": "name", "#e-id": "empId", "#e-location": "location", "#e-salary": "salary", "#e-dob": "dob" }[id]; e[k] = $(id).value; saveEnroll(); renderSummary(); }));
+  $("#e-tier").addEventListener("change", () => { setTier($("#e-tier").value); renderPlanChoices(); });
+  $("#dep-add").addEventListener("click", () => { e.deps.push({ name: "", rel: "child", dob: "" }); saveEnroll(); renderDeps(); });
+  ["#e-hsa", "#e-fsa", "#e-dcfsa", "#e-transit", "#e-parking"].forEach(id => $(id).addEventListener("input", () => { const k = id.slice(3); e[k] = Number($(id).value) || 0; saveEnroll(); validateAccounts(); renderSummary(); }));
+  $("#e-life").addEventListener("change", () => { e.life = Number($("#e-life").value); saveEnroll(); renderSummary(); });
+  $("#e-legal").addEventListener("change", () => { e.legal = $("#e-legal").checked; saveEnroll(); renderSummary(); });
+  $("#e-pet").addEventListener("change", () => { e.pet = $("#e-pet").checked; saveEnroll(); });
+  $("#e-waive-ack").addEventListener("change", () => { e.waiveAck = $("#e-waive-ack").checked; saveEnroll(); });
+  $("#e-attest").addEventListener("change", () => { e.attest = $("#e-attest").checked; saveEnroll(); });
+  $("#step-back").addEventListener("click", () => showStep(state.step - 1));
+  $("#step-next").addEventListener("click", () => { if (validateStep(state.step)) { if (state.step === 6) submit(); else showStep(state.step + 1); } });
+  $("#copy-summary").addEventListener("click", copySummary);
+  $("#restart-enroll").addEventListener("click", () => { state.enroll = emptyEnroll(); state.submitted = null; store.del("enroll"); store.del("step"); store.del("submitted"); enrollBuilt = false; $("#confirm-card").style.display = "none"; $("#review-card").style.display = ""; $("#wizard-nav").style.display = ""; state.step = 1; buildEnrollForm(); enrollBuilt = true; showStep(1); toast("Enrollment reset"); });
+  $("#e-hsa").value = e.hsa; $("#e-fsa").value = e.fsa; $("#e-dcfsa").value = e.dcfsa; $("#e-transit").value = e.transit; $("#e-parking").value = e.parking; $("#e-life").value = e.life; $("#e-legal").checked = e.legal; $("#e-pet").checked = e.pet; $("#e-waive-ack").checked = e.waiveAck; $("#e-attest").checked = false; e.attest = false;
+  renderDeps(); renderPlanChoices(); renderSummary();
+  state.submitted = state.submitted || store.get("submitted", null);
+}
+function showStep(n) {
+  n = Math.max(1, Math.min(6, n)); state.step = n; saveEnroll();
+  $$(".step").forEach(s => s.classList.toggle("active", Number(s.dataset.step) === n));
+  $("#steps").innerHTML = STEPS.map((s, i) => `<button type="button" data-go="${i + 1}" ${i + 1 === n ? 'aria-current="step"' : ""} class="${i + 1 < n ? "done" : ""}"><span class="n">${i + 1 < n ? "✓" : i + 1}</span>${s}</button>`).join("");
+  $$("#steps button").forEach(b => b.addEventListener("click", () => { const g = Number(b.dataset.go); if (g < n || validateStep(n)) showStep(g); }));
+  $("#step-back").disabled = n === 1;
+  $("#step-next").textContent = n === 6 ? "Submit enrollment" : "Continue";
+  if (n === 2) renderDeps();
+  if (n === 3 || n === 4) renderPlanChoices();
+  if (n === 5) { configureAccounts(); validateAccounts(); }
+  if (n === 6) renderReview();
+  window.scrollTo({ top: 0 });
+}
+function setInvalid(id, bad) { const f = $(id).closest(".field"); f.classList.toggle("invalid", bad); $(id).setAttribute("aria-invalid", bad ? "true" : "false"); }
+function validateStep(n) {
+  const e = state.enroll; let ok = true;
+  if (n === 1) {
+    const checks = [["#e-name", !e.name.trim()], ["#e-id", !/^ACM-\d{5}$/.test(e.empId.trim().toUpperCase())], ["#e-location", !e.location], ["#e-salary", !(Number(e.salary) > 0)], ["#e-dob", !e.dob || ageOn(e.dob, new Date()) < 16]];
+    checks.forEach(([id, bad]) => { setInvalid(id, bad); if (bad) ok = false; });
+    if (ok) e.empId = e.empId.trim().toUpperCase();
+  }
+  if (n === 2) {
+    const err = $("#dep-err"); err.style.display = "none";
+    const needSpouse = e.tier === "es" || e.tier === "fam", needChild = e.tier === "ec" || e.tier === "fam";
+    const spouses = e.deps.filter(d => d.rel === "spouse"), kids = e.deps.filter(d => d.rel === "child");
+    const problems = [];
+    e.deps.forEach((d, i) => { if (!d.name.trim() || !d.dob) problems.push(`Dependent ${i + 1} needs a name and date of birth.`); });
+    if (needSpouse && spouses.length === 0) problems.push("Your coverage tier includes a spouse or partner. Add them, or change the tier in step 1.");
+    if (needChild && kids.length === 0) problems.push("Your coverage tier includes children. Add at least one child, or change the tier in step 1.");
+    if (spouses.length > 1) problems.push("Only one spouse or partner can be covered.");
+    if (e.tier === "ee" && e.deps.length) problems.push("Employee-only coverage cannot include dependents. Remove them or change the tier in step 1.");
+    if (e.tier === "es" && kids.length) problems.push("Employee + spouse does not cover children. Choose Family in step 1.");
+    if (e.tier === "ec" && spouses.length) problems.push("Employee + child(ren) does not cover a spouse. Choose Family in step 1.");
+    kids.forEach(k => { if (k.dob && ageOn(k.dob, effectiveDate()) >= 26) problems.push(`${k.name || "A child"} will be 26 or older on Jan 1, 2027 and is not eligible unless disabled. Contact the Benefits Help Desk for disabled dependent certification.`); });
+    if (problems.length) { err.innerHTML = problems.map(esc).join("<br>"); err.style.display = "block"; ok = false; }
+  }
+  if (n === 3) {
+    const err = $("#med-err"); err.style.display = "none";
+    if (!e.medical) { err.textContent = "Choose a medical plan or waive coverage."; err.style.display = "block"; ok = false; }
+    else if (e.medical === "waive" && !e.waiveAck) { err.textContent = "To waive, confirm that you have other coverage."; err.style.display = "block"; ok = false; }
+  }
+  if (n === 4) { if (!e.dental) { e.dental = "waive"; } if (!e.vision) { e.vision = "waive"; } renderPlanChoices(); renderSummary(); }
+  if (n === 5) ok = validateAccounts();
+  if (n === 6) { const bad = !$("#e-attest").checked; $("#attest-err").style.display = bad ? "block" : "none"; if (bad) ok = false; }
+  saveEnroll();
+  return ok;
+}
+function renderDeps() {
+  const e = state.enroll;
+  $("#dep-intro").textContent = e.tier === "ee" ? "You chose employee-only coverage, so no dependents are needed. Continue, or change your tier in step 1." : `You chose ${tierLabel(e.tier)}. Add everyone you want covered.`;
+  $("#dep-rows").innerHTML = e.deps.map((d, i) => `
+    <div class="dep-row" data-i="${i}">
+      <div class="field"><label for="dep-name-${i}">Full name</label><input id="dep-name-${i}" value="${esc(d.name)}"></div>
+      <div class="field"><label for="dep-rel-${i}">Relationship</label><select id="dep-rel-${i}"><option value="spouse" ${d.rel === "spouse" ? "selected" : ""}>Spouse / partner</option><option value="child" ${d.rel === "child" ? "selected" : ""}>Child</option></select></div>
+      <div class="field"><label for="dep-dob-${i}">Date of birth</label><input id="dep-dob-${i}" type="date" value="${esc(d.dob)}"></div>
+      <button type="button" class="btn ghost sm" data-remove="${i}">Remove</button>
+    </div>`).join("") || `<p class="muted small">No dependents added.</p>`;
+  $$("#dep-rows .dep-row").forEach(row => { const i = Number(row.dataset.i); $("#dep-name-" + i).addEventListener("input", ev => { e.deps[i].name = ev.target.value; saveEnroll(); }); $("#dep-rel-" + i).addEventListener("change", ev => { e.deps[i].rel = ev.target.value; saveEnroll(); }); $("#dep-dob-" + i).addEventListener("input", ev => { e.deps[i].dob = ev.target.value; saveEnroll(); }); });
+  $$("[data-remove]").forEach(b => b.addEventListener("click", () => { e.deps.splice(Number(b.dataset.remove), 1); saveEnroll(); renderDeps(); }));
+}
+function radioCards(containerId, name, options, current, onPick) {
+  $(containerId).innerHTML = options.map(o => `<label class="radio-card"><input type="radio" name="${name}" value="${o.id}" ${o.id === current ? "checked" : ""}><div class="rc-main"><strong>${o.name}</strong><div class="small muted">${o.desc}</div></div><div class="rc-price num">${o.price}</div></label>`).join("");
+  $$(`input[name="${name}"]`).forEach(r => r.addEventListener("change", () => onPick(r.value)));
+}
+function renderPlanChoices() {
+  const e = state.enroll, t = e.tier, fam = isFamilyTier(t);
+  radioCards("#e-medical", "medical", [
+    ...DATA.medical.map(p => ({ id: p.id, name: p.name, desc: `${money(fam ? p.deductible.fam : p.deductible.ind)} deductible, ${money(fam ? p.oopMax.fam : p.oopMax.ind)} out-of-pocket max${p.hsa ? ", " + money(fam ? p.hsaSeed.fam : p.hsaSeed.ind) + " HSA deposit from Acme" : ""}`, price: money2(p.premium[t]) + "/pp" })),
+    { id: "waive", name: "Waive medical coverage", desc: "I have other coverage. Receive the $75/month taxable opt-out credit.", price: "+" + money2(75 * 12 / DATA.payPeriods) + "/pp" }
+  ], e.medical, v => { e.medical = v; $("#e-waive-ack-wrap").style.display = v === "waive" ? "flex" : "none"; if (v !== "waive") { e.hsa = v === "core" ? e.hsa : 0; } saveEnroll(); renderSummary(); });
+  $("#e-waive-ack-wrap").style.display = e.medical === "waive" ? "flex" : "none";
+  radioCards("#e-dental", "dental", [...DATA.dental.map(p => ({ id: p.id, name: p.name, desc: `${money(p.annualMax)} annual max, ${p.ortho === "Not covered" ? "no orthodontia" : "orthodontia covered"}`, price: money2(p.premium[t]) + "/pp" })), { id: "waive", name: "Waive dental", desc: "No dental coverage for 2027.", price: "$0.00/pp" }], e.dental, v => { e.dental = v; saveEnroll(); renderSummary(); });
+  radioCards("#e-vision", "vision", [...DATA.vision.map(p => ({ id: p.id, name: p.name, desc: "Exam, frames or contacts allowance each year", price: money2(p.premium[t]) + "/pp" })), { id: "waive", name: "Waive vision", desc: "No vision coverage for 2027.", price: "$0.00/pp" }], e.vision, v => { e.vision = v; saveEnroll(); renderSummary(); });
+}
+function hsaLimit() {
+  const e = state.enroll, fam = isFamilyTier(e.tier), plan = DATA.medical.find(p => p.id === "core");
+  const irs = fam ? 9000 : 4500, seed = fam ? plan.hsaSeed.fam : plan.hsaSeed.ind;
+  const catch55 = e.dob && ageOn(e.dob, new Date(2027, 11, 31)) >= 55 ? 1000 : 0;
+  return { irs, seed, catch55, max: irs - seed + catch55 };
+}
+function configureAccounts() {
+  const e = state.enroll, onHdhp = e.medical === "core";
+  const hsaField = $("#f-hsa"), hsaIn = $("#e-hsa");
+  if (onHdhp) { const l = hsaLimit(); hsaIn.disabled = false; $("#hsa-hint").textContent = `Up to ${money(l.max)} from you (IRS limit ${money(l.irs)} minus Acme's ${money(l.seed)} deposit${l.catch55 ? ", plus $1,000 catch-up at 55+" : ""}).`; $("#fsa-label").textContent = "Limited Purpose FSA annual election"; $("#fsa-hint").textContent = "Dental and vision only, because you have an HSA. Up to $3,500."; }
+  else { hsaIn.disabled = true; hsaIn.value = 0; e.hsa = 0; $("#hsa-hint").textContent = e.medical === "waive" ? "Only available with the Core HDHP." : "Only available with the Core HDHP. Your plan is eligible for the Health FSA instead."; $("#fsa-label").textContent = "Health FSA annual election"; $("#fsa-hint").textContent = "Up to $3,500. Up to $700 carries over."; }
+  hsaField.style.opacity = onHdhp ? 1 : 0.6;
+}
+function validateAccounts() {
+  const e = state.enroll; let ok = true;
+  if (e.medical === "core") { const l = hsaLimit(); const bad = e.hsa > l.max; $("#hsa-err").textContent = `Your maximum is ${money(l.max)} after Acme's deposit.`; setInvalid("#e-hsa", bad); if (bad) ok = false; } else setInvalid("#e-hsa", false);
+  [["#e-fsa", 3500], ["#e-dcfsa", 7500], ["#e-transit", 350], ["#e-parking", 350]].forEach(([id, max]) => { const bad = Number($(id).value) > max || Number($(id).value) < 0; setInvalid(id, bad); if (bad) ok = false; });
+  return ok;
+}
+function lineItems() {
+  const e = state.enroll, t = e.tier, pp = DATA.payPeriods, lines = [];
+  const med = DATA.medical.find(p => p.id === e.medical);
+  if (med) lines.push([med.name + " (" + tierLabel(t) + ")", med.premium[t]]);
+  else if (e.medical === "waive") lines.push(["Medical waived: opt-out credit", -75 * 12 / pp]);
+  const den = DATA.dental.find(p => p.id === e.dental); if (den) lines.push([den.name, den.premium[t]]);
+  const vis = DATA.vision.find(p => p.id === e.vision); if (vis) lines.push([vis.name, vis.premium[t]]);
+  if (e.hsa > 0 && e.medical === "core") lines.push(["HSA contribution", e.hsa / pp]);
+  if (e.fsa > 0) lines.push([e.medical === "core" ? "Limited Purpose FSA" : "Health FSA", e.fsa / pp]);
+  if (e.dcfsa > 0) lines.push(["Dependent care FSA", e.dcfsa / pp]);
+  if (e.transit > 0) lines.push(["Commuter transit", e.transit * 12 / pp]);
+  if (e.parking > 0) lines.push(["Commuter parking", e.parking * 12 / pp]);
+  if (e.life > 0 && Number(e.salary) > 0) lines.push([`Supplemental life ${e.life}x (${money(e.life * Number(e.salary))})`, (e.life * Number(e.salary) / 1000) * 0.045]);
+  if (e.legal) lines.push(["Group legal plan (after tax)", 18 * 12 / pp]);
+  return lines;
+}
+function renderSummary() {
+  const lines = lineItems(), total = lines.reduce((s, l) => s + l[1], 0);
+  $("#sum-total").textContent = money2(total);
+  $("#sum-lines").innerHTML = lines.length ? lines.map(([n, v]) => `<dt>${esc(n)}</dt><dd>${v < 0 ? "-" : ""}${money2(Math.abs(v))}</dd>`).join("") : `<dt class="muted">No elections yet</dt><dd></dd>`;
+  $("#sum-annual").textContent = lines.length ? `About ${money(Math.round(total * DATA.payPeriods))} for the year across ${DATA.payPeriods} paychecks.` : "";
+}
+function renderReview() {
+  const e = state.enroll, lines = lineItems(), total = lines.reduce((s, l) => s + l[1], 0);
+  const planName = id => (DATA.medical.find(p => p.id === id) || DATA.dental.find(p => p.id === id) || DATA.vision.find(p => p.id === id) || { name: "Waived" }).name;
+  $("#review-body").innerHTML = `
+    <div class="table-wrap"><table><tbody>
+      <tr><th>Employee</th><td>${esc(e.name)} (${esc(e.empId)}), ${esc(e.location)}</td></tr>
+      <tr><th>Coverage tier</th><td>${esc(tierLabel(e.tier))}</td></tr>
+      <tr><th>Dependents</th><td>${e.deps.length ? e.deps.map(d => `${esc(d.name)} (${d.rel === "spouse" ? "spouse/partner" : "child"}, born ${esc(d.dob)})`).join("<br>") : "None"}</td></tr>
+      <tr><th>Medical</th><td>${planName(e.medical)}</td></tr>
+      <tr><th>Dental</th><td>${planName(e.dental)}</td></tr>
+      <tr><th>Vision</th><td>${planName(e.vision)}</td></tr>
+      <tr><th>Accounts</th><td>${[e.hsa > 0 && e.medical === "core" ? "HSA " + money(e.hsa) + "/yr" : "", e.fsa > 0 ? (e.medical === "core" ? "LPFSA " : "Health FSA ") + money(e.fsa) + "/yr" : "", e.dcfsa > 0 ? "Dependent care FSA " + money(e.dcfsa) + "/yr" : "", e.transit > 0 ? "Transit " + money(e.transit) + "/mo" : "", e.parking > 0 ? "Parking " + money(e.parking) + "/mo" : ""].filter(Boolean).join("<br>") || "None"}</td></tr>
+      <tr><th>Voluntary</th><td>${[e.life > 0 ? `Supplemental life ${e.life}x salary` : "", e.legal ? "Group legal plan" : "", e.pet ? "Pet insurance (enroll with PawGuard)" : ""].filter(Boolean).join("<br>") || "None"}</td></tr>
+      <tr class="hl"><th>Per paycheck</th><td><strong class="num">${money2(total)}</strong> (about ${money(Math.round(total * DATA.payPeriods))} a year)</td></tr>
+    </tbody></table></div>
+    ${e.medical === "core" && e.hsa === 0 ? `<div class="notice warn small" style="margin-top:10px">You chose the Core HDHP but are not contributing to your HSA. Acme's deposit still arrives, but you may want to add your own pre-tax dollars. Go back to step 5 to change this.</div>` : ""}
+    ${e.medical !== "core" && e.medical !== "waive" && e.fsa === 0 ? `<div class="notice small" style="margin-top:10px">Tip: a Health FSA of even $500 covers most copays and prescriptions pre-tax. Step 5 if you want to add one.</div>` : ""}`;
+}
+function submit() {
+  const id = "ACME-2027-" + String(Math.floor(100000 + Math.random() * 900000));
+  state.submitted = { id, at: new Date().toISOString(), lines: lineItems(), enroll: JSON.parse(JSON.stringify(state.enroll)) };
+  store.set("submitted", state.submitted);
+  showConfirmation();
+}
+function showConfirmation() {
+  $("#review-card").style.display = "none"; $("#wizard-nav").style.display = "none"; $("#confirm-card").style.display = "flex";
+  $("#confirm-id").textContent = state.submitted.id;
+  $$(".step").forEach(s => s.classList.toggle("active", s.dataset.step === "6"));
+  $("#steps").innerHTML = STEPS.map((s, i) => `<button type="button" class="done" disabled><span class="n">✓</span>${s}</button>`).join("");
+  renderSummary();
+}
+function copySummary() {
+  const s = state.submitted; if (!s) return;
+  const e = s.enroll, name = id => (DATA.medical.find(p => p.id === id) || DATA.dental.find(p => p.id === id) || DATA.vision.find(p => p.id === id) || { name: "Waived" }).name;
+  const text = [`Acme Corp 2027 benefits enrollment`, `Confirmation ${s.id}`, `Submitted ${new Date(s.at).toLocaleString()}`, ``, `Employee: ${e.name} (${e.empId}), ${e.location}`, `Coverage: ${tierLabel(e.tier)}`, `Dependents: ${e.deps.map(d => `${d.name} (${d.rel})`).join(", ") || "none"}`, `Medical: ${name(e.medical)}`, `Dental: ${name(e.dental)}`, `Vision: ${name(e.vision)}`, ...s.lines.map(([n, v]) => `${n}: ${money2(v)} per paycheck`), `Total per paycheck: ${money2(s.lines.reduce((a, l) => a + l[1], 0))}`].join("\n");
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => toast("Summary copied"), () => fallbackCopy(text)); else fallbackCopy(text);
+}
+function fallbackCopy(text) { openModal(`<h3 id="modal-title">Your enrollment summary</h3><p class="small muted">Copying is blocked in this view. Select the text below and copy it.</p><textarea style="width:100%;min-height:240px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)" readonly>${esc(text)}</textarea>`); }
+
+
+/* ============================================================
+   Yoodli persona embed. EMBED_MODE is "inline" on the self-hosted
+   copy of this page and "link" on the published artifact, whose
+   sandbox blocks third-party iframes and camera/microphone access.
+   ============================================================ */
+const PERSONA_URL = "https://app.yoodli.ai/api/web_embed/persona_embed?orgId=aMPX&scenarioId=ivYRidXjSejz3kcpFP8J8U";
+const EMBED_MODE = "inline";
+function renderAssistant() {
+  const slot = $("#assistant-slot"); if (!slot) return;
+  if (EMBED_MODE === "inline") {
+    const f = document.createElement("iframe");
+    f.src = PERSONA_URL; f.title = "Acme Benefits Assistant";
+    f.setAttribute("allow", "camera *; microphone *; display-capture; clipboard-read; clipboard-write");
+    f.width = "600"; f.height = "560";
+    slot.appendChild(f);
+  } else {
+    slot.innerHTML = `<div class="assistant-launch">
+      <div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg></div>
+      <h3>Start a conversation</h3>
+      <p class="muted small" style="max-width:36ch">The assistant opens in a new tab so it can use your microphone and camera.</p>
+      <a class="btn" href="${PERSONA_URL}" target="_blank" rel="noopener">Open the Benefits Assistant</a>
+      <span class="small muted">Prefer to type? You can type in the assistant too.</span>
+    </div>`;
+  }
+}
+
+/* ============================================================
+   Boot. Restores a viewer's in-progress state across republishes.
+   ============================================================ */
+function start(snap) {
+  if (snap && snap.enroll) { state.enroll = snap.enroll; state.step = snap.step || 1; state.submitted = snap.submitted || null; }
+  renderOE(); renderTierSwitches(); renderMedical(); renderDentalVision(); renderAccounts(); renderRetirement(); renderPerks(); renderTimeOff(); renderEstimator(); renderLifeEvents(); renderHelp(); renderAssistant();
+  route();
+  try { window.claude?.hot?.snapshot?.(() => ({ enroll: state.enroll, step: state.step, submitted: state.submitted })); } catch (e) {}
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+</script>
+</body>
+</html>
